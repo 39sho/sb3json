@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <!-- 簡易オリジナル背景（sb3json v0 サンプル用） -->
+  <rect width="480" height="360" fill="#e8f4ff"/>
+  <circle cx="400" cy="70" r="38" fill="#ffe36e"/>
+  <ellipse cx="120" cy="310" rx="170" ry="62" fill="#b7e4a8"/>
+  <ellipse cx="390" cy="330" rx="150" ry="55" fill="#9ed68c"/>
+</svg>

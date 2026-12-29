@@ -1,0 +1,27 @@
+{
+  "name": "sb3json",
+  "version": "0.0.0",
+  "description": "Scratch 3 project JSON DSL and compiler toolchain",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "sb3json": "node src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "schema": "node src/schema/print.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "jsonc-parser": "^3.3.1",
+    "scratch-parser": "^6.0.1",
+    "scratch-vm": "^5.0.300",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

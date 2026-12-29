@@ -1,0 +1,48 @@
+{
+  "sb3json": 1,
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "costumes": [
+        {
+          "name": "backdrop1",
+          "file": "assets/backdrop.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "blocks": []
+    },
+    {
+      "isStage": false,
+      "name": "Sprite1",
+      "costumes": [
+        {
+          "name": "cat",
+          "file": "assets/cat.svg",
+          "rotationCenterX": 60,
+          "rotationCenterY": 60
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "motion_movesteps",
+              "STEPS": 10
+            },
+            {
+              "op": "looks_sayforsecs",
+              "MESSAGE": "こんにちは",
+              "SECS": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

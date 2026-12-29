@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- 簡易オリジナル猫スプライト（sb3json v0 サンプル用） -->
+  <g stroke="#5b3a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 耳 -->
+    <path d="M22 48 L28 16 L50 36 Z" fill="#f5a742"/>
+    <path d="M98 48 L92 16 L70 36 Z" fill="#f5a742"/>
+    <path d="M30 40 L32 25 L43 36 Z" fill="#ffd6c9" stroke="none"/>
+    <path d="M90 40 L88 25 L77 36 Z" fill="#ffd6c9" stroke="none"/>
+    <!-- 頭 -->
+    <ellipse cx="60" cy="68" rx="42" ry="36" fill="#f5a742"/>
+    <!-- 目 -->
+    <ellipse cx="44" cy="62" rx="7" ry="9" fill="#2d2a26" stroke="none"/>
+    <ellipse cx="76" cy="62" rx="7" ry="9" fill="#2d2a26" stroke="none"/>
+    <circle cx="46" cy="59" r="2.5" fill="#ffffff" stroke="none"/>
+    <circle cx="78" cy="59" r="2.5" fill="#ffffff" stroke="none"/>
+    <!-- 鼻と口 -->
+    <path d="M56 74 L64 74 L60 79 Z" fill="#e56b6f" stroke-width="2"/>
+    <path d="M60 79 Q54 87 48 82" fill="none"/>
+    <path d="M60 79 Q66 87 72 82" fill="none"/>
+    <!-- ひげ -->
+    <path d="M30 74 L10 70 M30 80 L10 82 M90 74 L110 70 M90 80 L110 82" fill="none" stroke-width="2.5"/>
+    <!-- 頬 -->
+    <circle cx="33" cy="76" r="5" fill="#ffb3a7" stroke="none" opacity="0.7"/>
+    <circle cx="87" cy="76" r="5" fill="#ffb3a7" stroke="none" opacity="0.7"/>
+  </g>
+</svg>

@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Project",
+  "$defs": {
+    "Project": {
+      "type": "object",
+      "properties": {
+        "sb3json": {
+          "type": "number",
+          "const": 1,
+          "description": "sb3jsonフォーマットのバージョン"
+        },
+        "extensions": {
+          "description": "使用する拡張機能ID（例: pen）",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "targets": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Target"
+          }
+        }
+      },
+      "required": [
+        "sb3json",
+        "targets"
+      ],
+      "additionalProperties": false,
+      "title": "sb3json project",
+      "description": "sb3json v0 プロジェクトソース（1ファイル=1プロジェクト）"
+    },
+    "Target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Stage"
+        },
+        {
+          "$ref": "#/$defs/Sprite"
+        }
+      ],
+      "description": "ステージまたはスプライト"
+    },
+    "Stage": {
+      "type": "object",
+      "properties": {
+        "isStage": {
+          "type": "boolean",
+          "const": true
+        },
+        "name": {
+          "type": "string",
+          "const": "Stage"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableDecl"
+          }
+        },
+        "lists": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListDecl"
+          }
+        },
+        "broadcasts": {
+          "description": "ブロードキャスト名の宣言（Stageのみ）",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "costumes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CostumeDecl"
+          }
+        },
+        "sounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SoundDecl"
+          }
+        },
+        "blocks": {
+          "description": "トップレベルのスクリプト（ハットまたは独立スタック）の配列",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        },
+        "currentCostume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "volume": {
+          "type": "number"
+        },
+        "layerOrder": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "tempo": {
+          "type": "number"
+        },
+        "videoTransparency": {
+          "type": "number"
+        },
+        "videoState": {
+          "type": "string",
+          "enum": [
+            "on",
+            "off",
+            "on-flipped"
+          ]
+        },
+        "textToSpeechLanguage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "isStage",
+        "name",
+        "costumes"
+      ],
+      "additionalProperties": false,
+      "description": "ステージ（isStage: true）"
+    },
+    "VariableDecl": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "description": "Scratchの変数/リストに保存できるスカラー値",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "変数宣言（ステージ=グローバル、スプライト=ローカル）"
+    },
+    "ListDecl": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "description": "Scratchの変数/リストに保存できるスカラー値",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "リスト宣言（ステージ=グローバル、スプライト=ローカル）"
+    },
+    "CostumeDecl": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ソースファイルからの相対パス（例: assets/cat.svg）"
+        },
+        "rotationCenterX": {
+          "type": "number"
+        },
+        "rotationCenterY": {
+          "type": "number"
+        },
+        "bitmapResolution": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "file"
+      ],
+      "additionalProperties": false,
+      "description": "コスチューム/背景の宣言"
+    },
+    "SoundDecl": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ソースファイルからの相対パス（例: assets/meow.wav）"
+        },
+        "rate": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sampleCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "file"
+      ],
+      "additionalProperties": false,
+      "description": "音の宣言"
+    },
+    "Block": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Scratchのopcode（例: motion_movesteps）"
+        },
+        "next": {
+          "description": "このブロックの直後に続くスタック（Scratchのnextチェーン）",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "$ref": "#/$defs/VariableRef"
+          },
+          {
+            "$ref": "#/$defs/ListRef"
+          },
+          {
+            "$ref": "#/$defs/BroadcastRef"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Block"
+            }
+          },
+          {
+            "$ref": "#/$defs/Block"
+          }
+        ]
+      },
+      "description": "Scratchブロック1個に対応するオブジェクト"
+    },
+    "VariableRef": {
+      "type": "object",
+      "properties": {
+        "var": {
+          "type": "string",
+          "minLength": 1,
+          "description": "参照する変数名"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "additionalProperties": false,
+      "description": "変数への参照（スコープは意味検証で解決）"
+    },
+    "ListRef": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "string",
+          "minLength": 1,
+          "description": "参照するリスト名"
+        }
+      },
+      "required": [
+        "list"
+      ],
+      "additionalProperties": false,
+      "description": "リストへの参照（スコープは意味検証で解決）"
+    },
+    "BroadcastRef": {
+      "type": "object",
+      "properties": {
+        "broadcast": {
+          "type": "string",
+          "minLength": 1,
+          "description": "参照するブロードキャスト名"
+        }
+      },
+      "required": [
+        "broadcast"
+      ],
+      "additionalProperties": false,
+      "description": "ブロードキャストへの参照"
+    },
+    "Sprite": {
+      "type": "object",
+      "properties": {
+        "isStage": {
+          "type": "boolean",
+          "const": false
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableDecl"
+          }
+        },
+        "lists": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListDecl"
+          }
+        },
+        "costumes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CostumeDecl"
+          }
+        },
+        "sounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SoundDecl"
+          }
+        },
+        "blocks": {
+          "description": "トップレベルのスクリプト（ハットまたは独立スタック）の配列",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        },
+        "currentCostume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "volume": {
+          "type": "number"
+        },
+        "layerOrder": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        },
+        "direction": {
+          "type": "number"
+        },
+        "draggable": {
+          "type": "boolean"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "rotationStyle": {
+          "type": "string",
+          "enum": [
+            "all around",
+            "left-right",
+            "don't rotate"
+          ]
+        }
+      },
+      "required": [
+        "isStage",
+        "name",
+        "costumes"
+      ],
+      "additionalProperties": false,
+      "description": "スプライト（isStage: false）"
+    }
+  }
+}
