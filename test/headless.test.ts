@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { flushMicrotasks, installFakeClock, loadHeadless } from "../src/headless.ts";
+import { catalog } from "../src/catalog/index.ts";
+import { compileProject } from "../src/compile.ts";
+import { hasErrors } from "../src/errors.ts";
 import { buildSb3, validateWithScratchParser } from "../src/sb3.ts";
+import { parseProjectSource } from "../src/validate.ts";
 
 function md5(text: string): string {
   return createHash("md5").update(Buffer.from(text, "utf8")).digest("hex");
@@ -153,4 +158,71 @@ test("buildSb3 is reproducible", () => {
   const a = handcraftedSb3(0.1);
   const b = handcraftedSb3(0.1);
   assert.deepEqual(a, b);
+});
+
+test("headless key and mouse helpers drive sensing blocks one tick at a time", async () => {
+  const source = {
+    sb3json: 1,
+    targets: [
+      {
+        isStage: true,
+        name: "Stage",
+        costumes: [{ name: "backdrop1", file: "assets/backdrop.svg", rotationCenterX: 240, rotationCenterY: 180 }],
+      },
+      {
+        isStage: false,
+        name: "Mover",
+        costumes: [{ name: "cat", file: "assets/cat.svg", rotationCenterX: 60, rotationCenterY: 60 }],
+        blocks: [
+          {
+            op: "event_whenflagclicked",
+            next: [
+              {
+                op: "control_forever",
+                SUBSTACK: [
+                  {
+                    op: "control_if",
+                    CONDITION: { op: "sensing_keypressed", KEY_OPTION: "space" },
+                    SUBSTACK: [{ op: "motion_setx", X: 42 }],
+                  },
+                  {
+                    op: "control_if",
+                    CONDITION: { op: "sensing_mousedown" },
+                    SUBSTACK: [{ op: "motion_sety", Y: 24 }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const parsed = parseProjectSource(JSON.stringify(source), catalog);
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.ok(parsed.project);
+  const compiled = compileProject(parsed.project, catalog, {
+    baseDir: fileURLToPath(new URL("../examples/", import.meta.url)),
+  });
+  assert.equal(hasErrors(compiled.diagnostics), false);
+  assert.ok(compiled.sb3);
+
+  const session = await loadHeadless(compiled.sb3);
+  const mover = session.target("Mover");
+  session.vm.greenFlag();
+  session.step(2);
+  assert.equal(mover.x, 0);
+  assert.equal(mover.y, 0);
+
+  session.keyDown("space");
+  session.step();
+  assert.equal(mover.x, 42);
+  session.keyUp("space");
+  session.step();
+
+  session.mouseDown(100, 50);
+  session.step();
+  assert.equal(mover.y, 24);
+  session.mouseUp(100, 50);
+  session.step();
 });

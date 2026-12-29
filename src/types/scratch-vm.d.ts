@@ -8,6 +8,7 @@ declare module "scratch-vm" {
     direction: number;
     size: number;
     visible: boolean;
+    currentCostume: number;
     variables: Record<string, { id: string; name: string; value: unknown; type: string }>;
     getCustomState(key: string): unknown;
     setCustomState(key: string, value: unknown): void;

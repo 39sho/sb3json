@@ -1,5 +1,7 @@
 node_modules/
 dist/
 *.sb3
+!games/*/dist/
+!games/*/dist/*.sb3
 !test/fixtures/**/*.sb3
 .DS_Store

@@ -1,0 +1,5839 @@
+{
+  "sb3json": 1,
+  "extensions": [
+    "pen"
+  ],
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": [
+        {
+          "name": "state",
+          "value": "title"
+        },
+        {
+          "name": "score",
+          "value": 0
+        },
+        {
+          "name": "lives",
+          "value": 3
+        },
+        {
+          "name": "combo",
+          "value": 1
+        },
+        {
+          "name": "comboTimer",
+          "value": 0
+        },
+        {
+          "name": "shards",
+          "value": 0
+        },
+        {
+          "name": "goal",
+          "value": 24
+        },
+        {
+          "name": "speed",
+          "value": 4.1
+        },
+        {
+          "name": "spawnInterval",
+          "value": 82
+        },
+        {
+          "name": "spawnTimer",
+          "value": 60
+        },
+        {
+          "name": "spawnIndex",
+          "value": 0
+        },
+        {
+          "name": "seed",
+          "value": 7919
+        },
+        {
+          "name": "inputLock",
+          "value": 0
+        },
+        {
+          "name": "invuln",
+          "value": 0
+        },
+        {
+          "name": "flash",
+          "value": 0
+        },
+        {
+          "name": "px",
+          "value": -150
+        },
+        {
+          "name": "py",
+          "value": -90
+        },
+        {
+          "name": "spawnX",
+          "value": 0
+        },
+        {
+          "name": "spawnY",
+          "value": 0
+        },
+        {
+          "name": "spawnDx",
+          "value": 0
+        },
+        {
+          "name": "spawnDy",
+          "value": 0
+        },
+        {
+          "name": "spawnCount",
+          "value": 0
+        },
+        {
+          "name": "spawnCeil",
+          "value": 0
+        },
+        {
+          "name": "pattern",
+          "value": 0
+        },
+        {
+          "name": "bgmTimer",
+          "value": 1
+        },
+        {
+          "name": "clearFxTimer",
+          "value": 0
+        }
+      ],
+      "broadcasts": [
+        "clearField",
+        "spawnHazards",
+        "spawnShards",
+        "startRun"
+      ],
+      "costumes": [
+        {
+          "name": "backdrop_grid",
+          "file": "assets/backdrop_grid.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [
+        {
+          "name": "bgm",
+          "file": "assets/bgm.wav"
+        },
+        {
+          "name": "start",
+          "file": "assets/start.wav"
+        },
+        {
+          "name": "clear",
+          "file": "assets/clear.wav"
+        },
+        {
+          "name": "gameover",
+          "file": "assets/gameover.wav"
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "state"
+              },
+              "VALUE": "title"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "score"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "lives"
+              },
+              "VALUE": 3
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "combo"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "comboTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "shards"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "goal"
+              },
+              "VALUE": 24
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "speed"
+              },
+              "VALUE": 4.1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnInterval"
+              },
+              "VALUE": 82
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnTimer"
+              },
+              "VALUE": 60
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnIndex"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "seed"
+              },
+              "VALUE": 7919
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "inputLock"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "invuln"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "flash"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "px"
+              },
+              "VALUE": -150
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "py"
+              },
+              "VALUE": -90
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnX"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnY"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnDx"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnDy"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnCount"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnCeil"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "pattern"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "bgmTimer"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "clearFxTimer"
+              },
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_gt",
+                    "OPERAND1": {
+                      "var": "flash"
+                    },
+                    "OPERAND2": 0
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "flash"
+                      },
+                      "VALUE": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "sensing_keypressed",
+                        "KEY_OPTION": "space"
+                      },
+                      "OPERAND2": {
+                        "op": "sensing_mousedown"
+                      }
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "inputLock"
+                      },
+                      "VALUE": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "playing"
+                    },
+                    "OPERAND2": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "bgmTimer"
+                      },
+                      "VALUE": -1
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "bgmTimer"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "bgmTimer"
+                          },
+                          "VALUE": 222
+                        },
+                        {
+                          "op": "sound_play",
+                          "SOUND_MENU": "bgm"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "title"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "seed"
+                      },
+                      "VALUE": {
+                        "op": "operator_mod",
+                        "NUM1": {
+                          "op": "operator_add",
+                          "NUM1": {
+                            "op": "operator_multiply",
+                            "NUM1": {
+                              "var": "seed"
+                            },
+                            "NUM2": 25173
+                          },
+                          "NUM2": 13849
+                        },
+                        "NUM2": 65536
+                      }
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "OPERAND1": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "inputLock"
+                          },
+                          "OPERAND2": 0
+                        },
+                        "OPERAND2": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "space"
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_mousedown"
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "inputLock"
+                          },
+                          "VALUE": 1
+                        },
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "beginRun"
+                        }
+                      ]
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "var": "invuln"
+                            },
+                            "OPERAND2": 0
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_changevariableby",
+                              "VARIABLE": {
+                                "var": "invuln"
+                              },
+                              "VALUE": -1
+                            }
+                          ]
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "var": "comboTimer"
+                            },
+                            "OPERAND2": 0
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_changevariableby",
+                              "VARIABLE": {
+                                "var": "comboTimer"
+                              },
+                              "VALUE": -1
+                            },
+                            {
+                              "op": "control_if",
+                              "CONDITION": {
+                                "op": "operator_lt",
+                                "OPERAND1": {
+                                  "var": "comboTimer"
+                                },
+                                "OPERAND2": 1
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "data_setvariableto",
+                                  "VARIABLE": {
+                                    "var": "combo"
+                                  },
+                                  "VALUE": 1
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "speed"
+                          },
+                          "VALUE": {
+                            "op": "operator_add",
+                            "NUM1": 4.1,
+                            "NUM2": {
+                              "op": "operator_multiply",
+                              "NUM1": {
+                                "var": "shards"
+                              },
+                              "NUM2": 0.13
+                            }
+                          }
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "var": "speed"
+                            },
+                            "OPERAND2": 7.5
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "speed"
+                              },
+                              "VALUE": 7.5
+                            }
+                          ]
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "spawnInterval"
+                          },
+                          "VALUE": {
+                            "op": "operator_subtract",
+                            "NUM1": 82,
+                            "NUM2": {
+                              "var": "shards"
+                            }
+                          }
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "spawnInterval"
+                            },
+                            "OPERAND2": 52
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "spawnInterval"
+                              },
+                              "VALUE": 52
+                            }
+                          ]
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "var": "combo"
+                            },
+                            "OPERAND2": 8
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "combo"
+                              },
+                              "VALUE": 8
+                            }
+                          ]
+                        },
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnTimer"
+                          },
+                          "VALUE": -1
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "spawnTimer"
+                            },
+                            "OPERAND2": 1
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "spawnTimer"
+                              },
+                              "VALUE": {
+                                "var": "spawnInterval"
+                              }
+                            },
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "spawnNext"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "lives"
+                            },
+                            "OPERAND2": 1
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "finishOver"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_and",
+                            "OPERAND1": {
+                              "op": "operator_not",
+                              "OPERAND": {
+                                "op": "operator_lt",
+                                "OPERAND1": {
+                                  "var": "lives"
+                                },
+                                "OPERAND2": 1
+                              }
+                            },
+                            "OPERAND2": {
+                              "op": "operator_not",
+                              "OPERAND": {
+                                "op": "operator_lt",
+                                "OPERAND1": {
+                                  "var": "shards"
+                                },
+                                "OPERAND2": {
+                                  "var": "goal"
+                                }
+                              }
+                            }
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "finishClear"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_or",
+                        "OPERAND1": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "state"
+                          },
+                          "OPERAND2": "clear"
+                        },
+                        "OPERAND2": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "state"
+                          },
+                          "OPERAND2": "gameover"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_and",
+                            "OPERAND1": {
+                              "op": "operator_equals",
+                              "OPERAND1": {
+                                "var": "inputLock"
+                              },
+                              "OPERAND2": 0
+                            },
+                            "OPERAND2": {
+                              "op": "operator_or",
+                              "OPERAND1": {
+                                "op": "sensing_keypressed",
+                                "KEY_OPTION": "space"
+                              },
+                              "OPERAND2": {
+                                "op": "sensing_mousedown"
+                              }
+                            }
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "inputLock"
+                              },
+                              "VALUE": 1
+                            },
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "beginRun"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "beginRun",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "state"
+              },
+              "VALUE": "playing"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "score"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "lives"
+              },
+              "VALUE": 3
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "combo"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "comboTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "shards"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "speed"
+              },
+              "VALUE": 4.1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnInterval"
+              },
+              "VALUE": 82
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnTimer"
+              },
+              "VALUE": 60
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnIndex"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "invuln"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "flash"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "bgmTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "clearFxTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "event_broadcast",
+              "BROADCAST_INPUT": {
+                "broadcast": "clearField"
+              }
+            },
+            {
+              "op": "event_broadcast",
+              "BROADCAST_INPUT": {
+                "broadcast": "startRun"
+              }
+            },
+            {
+              "op": "sound_play",
+              "SOUND_MENU": "start"
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "finishClear",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "state"
+              },
+              "VALUE": "clear"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "invuln"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "flash"
+              },
+              "VALUE": 12
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "inputLock"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "bgmTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "sound_stopallsounds"
+            },
+            {
+              "op": "sound_play",
+              "SOUND_MENU": "clear"
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "finishOver",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "state"
+              },
+              "VALUE": "gameover"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "invuln"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "inputLock"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "bgmTimer"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "sound_stopallsounds"
+            },
+            {
+              "op": "sound_play",
+              "SOUND_MENU": "gameover"
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "spawnNext",
+          "next": [
+            {
+              "op": "data_changevariableby",
+              "VARIABLE": {
+                "var": "spawnIndex"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "spawnIndex"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnX"
+                  },
+                  "VALUE": 286
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnY"
+                  },
+                  "VALUE": 94
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDx"
+                  },
+                  "VALUE": 30
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDy"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCount"
+                  },
+                  "VALUE": 3
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCeil"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "event_broadcastandwait",
+                  "BROADCAST_INPUT": {
+                    "broadcast": "spawnShards"
+                  }
+                }
+              ]
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "spawnIndex"
+                },
+                "OPERAND2": 2
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnX"
+                  },
+                  "VALUE": 304
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnY"
+                  },
+                  "VALUE": -83
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDx"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDy"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCount"
+                  },
+                  "VALUE": 1
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCeil"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "event_broadcastandwait",
+                  "BROADCAST_INPUT": {
+                    "broadcast": "spawnHazards"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnX"
+                  },
+                  "VALUE": 270
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnY"
+                  },
+                  "VALUE": 94
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDx"
+                  },
+                  "VALUE": 30
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnDy"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCount"
+                  },
+                  "VALUE": 3
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnCeil"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "event_broadcastandwait",
+                  "BROADCAST_INPUT": {
+                    "broadcast": "spawnShards"
+                  }
+                }
+              ]
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_gt",
+                "OPERAND1": {
+                  "var": "spawnIndex"
+                },
+                "OPERAND2": 2
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "seed"
+                  },
+                  "VALUE": {
+                    "op": "operator_mod",
+                    "NUM1": {
+                      "op": "operator_add",
+                      "NUM1": {
+                        "op": "operator_multiply",
+                        "NUM1": {
+                          "var": "seed"
+                        },
+                        "NUM2": 25173
+                      },
+                      "NUM2": 13849
+                    },
+                    "NUM2": 65536
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pattern"
+                  },
+                  "VALUE": {
+                    "op": "operator_mod",
+                    "NUM1": {
+                      "op": "operator_mathop",
+                      "NUM": {
+                        "op": "operator_divide",
+                        "NUM1": {
+                          "var": "seed"
+                        },
+                        "NUM2": 8192
+                      },
+                      "OPERATOR": "floor"
+                    },
+                    "NUM2": 6
+                  }
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 0
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 285
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 65
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 282
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 92
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 30
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": -5
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 3
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 1
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 285
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 65
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 282
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -92
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 30
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 5
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 3
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 2
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 270
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 62
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 3
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 270
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 94
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 26
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 3
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 270
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 62
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 3
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 270
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -94
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 26
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 4
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 268
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 112
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 284
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 94
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 26
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": -4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 5
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 268
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 112
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 284
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -94
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 26
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 4
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Player",
+      "layerOrder": 4,
+      "x": -150,
+      "y": -90,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "vy",
+          "value": 0
+        },
+        {
+          "name": "gdir",
+          "value": -1
+        },
+        {
+          "name": "flipLock",
+          "value": 1
+        },
+        {
+          "name": "pressed",
+          "value": 0
+        },
+        {
+          "name": "role",
+          "value": 0
+        },
+        {
+          "name": "pvx",
+          "value": 0
+        },
+        {
+          "name": "pvy",
+          "value": 0
+        },
+        {
+          "name": "plife",
+          "value": 0
+        },
+        {
+          "name": "pghost",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "player_down",
+          "file": "assets/player_down.svg",
+          "rotationCenterX": 22,
+          "rotationCenterY": 22
+        },
+        {
+          "name": "player_up",
+          "file": "assets/player_up.svg",
+          "rotationCenterX": 22,
+          "rotationCenterY": 22
+        },
+        {
+          "name": "spark_core",
+          "file": "assets/spark_core.svg",
+          "rotationCenterX": 10,
+          "rotationCenterY": 10
+        }
+      ],
+      "sounds": [
+        {
+          "name": "flip",
+          "file": "assets/flip.wav"
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "pen_penUp"
+            },
+            {
+              "op": "pen_clear"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "vy"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "gdir"
+              },
+              "VALUE": -1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "flipLock"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "pressed"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "motion_gotoxy",
+              "X": -150,
+              "Y": -90
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "px"
+              },
+              "VALUE": -150
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "py"
+              },
+              "VALUE": -90
+            },
+            {
+              "op": "looks_switchcostumeto",
+              "COSTUME": "player_down"
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 100
+            },
+            {
+              "op": "motion_setrotationstyle",
+              "STYLE": "don't rotate"
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "startRun"
+          },
+          "next": [
+            {
+              "op": "pen_penUp"
+            },
+            {
+              "op": "motion_gotoxy",
+              "X": -150,
+              "Y": -90
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "vy"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "gdir"
+              },
+              "VALUE": -1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "flipLock"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "pressed"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "px"
+              },
+              "VALUE": -150
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "py"
+              },
+              "VALUE": -90
+            },
+            {
+              "op": "looks_switchcostumeto",
+              "COSTUME": "player_down"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 100
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            },
+            {
+              "op": "looks_show"
+            },
+            {
+              "op": "pen_clear"
+            },
+            {
+              "op": "pen_setPenColorToColor",
+              "COLOR": "#22e6ff"
+            },
+            {
+              "op": "pen_setPenSizeTo",
+              "SIZE": 4
+            },
+            {
+              "op": "pen_setPenColorParamTo",
+              "COLOR_PARAM": "transparency",
+              "VALUE": 12
+            },
+            {
+              "op": "pen_penDown"
+            }
+          ]
+        },
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "playing"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "pressed"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_or",
+                        "OPERAND1": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "operator_or",
+                            "OPERAND1": {
+                              "op": "sensing_keypressed",
+                              "KEY_OPTION": "space"
+                            },
+                            "OPERAND2": {
+                              "op": "sensing_keypressed",
+                              "KEY_OPTION": "up arrow"
+                            }
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "down arrow"
+                          }
+                        },
+                        "OPERAND2": {
+                          "op": "sensing_mousedown"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "pressed"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "pressed"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_equals",
+                            "OPERAND1": {
+                              "var": "flipLock"
+                            },
+                            "OPERAND2": 0
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "flipLock"
+                              },
+                              "VALUE": 1
+                            },
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "gdir"
+                              },
+                              "VALUE": {
+                                "op": "operator_subtract",
+                                "NUM1": 0,
+                                "NUM2": {
+                                  "var": "gdir"
+                                }
+                              }
+                            },
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "vy"
+                              },
+                              "VALUE": {
+                                "op": "operator_multiply",
+                                "NUM1": {
+                                  "var": "gdir"
+                                },
+                                "NUM2": 3.6
+                              }
+                            },
+                            {
+                              "op": "control_if_else",
+                              "CONDITION": {
+                                "op": "operator_gt",
+                                "OPERAND1": {
+                                  "var": "gdir"
+                                },
+                                "OPERAND2": 0
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "looks_switchcostumeto",
+                                  "COSTUME": "player_up"
+                                }
+                              ],
+                              "SUBSTACK2": [
+                                {
+                                  "op": "looks_switchcostumeto",
+                                  "COSTUME": "player_down"
+                                }
+                              ]
+                            },
+                            {
+                              "op": "sound_play",
+                              "SOUND_MENU": "flip"
+                            },
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "burst %s",
+                              "ARGS": [
+                                3
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "flipLock"
+                          },
+                          "VALUE": 0
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "vy"
+                      },
+                      "VALUE": {
+                        "op": "operator_multiply",
+                        "NUM1": {
+                          "var": "gdir"
+                        },
+                        "NUM2": 1.15
+                      }
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "vy"
+                        },
+                        "OPERAND2": 13
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "vy"
+                          },
+                          "VALUE": 13
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "vy"
+                        },
+                        "OPERAND2": -13
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "vy"
+                          },
+                          "VALUE": -13
+                        }
+                      ]
+                    },
+                    {
+                      "op": "motion_changeyby",
+                      "DY": {
+                        "var": "vy"
+                      }
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "op": "motion_yposition"
+                        },
+                        "OPERAND2": -90
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "motion_sety",
+                          "Y": -90
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "vy"
+                          },
+                          "VALUE": 0
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "op": "motion_yposition"
+                        },
+                        "OPERAND2": 90
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "motion_sety",
+                          "Y": 90
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "vy"
+                          },
+                          "VALUE": 0
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "px"
+                      },
+                      "VALUE": {
+                        "op": "motion_xposition"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "py"
+                      },
+                      "VALUE": {
+                        "op": "motion_yposition"
+                      }
+                    },
+                    {
+                      "op": "pen_changePenColorParamBy",
+                      "COLOR_PARAM": "color",
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": 2.2,
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "var": "combo"
+                          },
+                          "NUM2": 0.25
+                        }
+                      }
+                    },
+                    {
+                      "op": "pen_setPenSizeTo",
+                      "SIZE": {
+                        "op": "operator_add",
+                        "NUM1": 4,
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "var": "combo"
+                          },
+                          "NUM2": 0.35
+                        }
+                      }
+                    },
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "invuln"
+                        },
+                        "OPERAND2": 0
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "op": "operator_mod",
+                              "NUM1": {
+                                "var": "invuln"
+                              },
+                              "NUM2": 6
+                            },
+                            "OPERAND2": 2
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "looks_seteffectto",
+                              "EFFECT": "GHOST",
+                              "VALUE": 65
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "looks_seteffectto",
+                              "EFFECT": "GHOST",
+                              "VALUE": 15
+                            }
+                          ]
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "looks_seteffectto",
+                          "EFFECT": "GHOST",
+                          "VALUE": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "pen_penUp"
+                    },
+                    {
+                      "op": "looks_hide"
+                    },
+                    {
+                      "op": "looks_seteffectto",
+                      "EFFECT": "GHOST",
+                      "VALUE": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "clearField"
+          },
+          "next": [
+            {
+              "op": "control_delete_this_clone"
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "role"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "looks_switchcostumeto",
+                  "COSTUME": "spark_core"
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "fly"
+                },
+                {
+                  "op": "control_delete_this_clone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "burst %s",
+          "ARG_NAMES": [
+            "n"
+          ],
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "op": "argument_reporter_string_number",
+                "VALUE": "n"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -3.5,
+                    "TO": 3.5
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -3.5,
+                    "TO": 3.5
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "plife"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": 8,
+                    "TO": 14
+                  }
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "fly",
+          "next": [
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "plife"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "motion_changexby",
+                  "DX": {
+                    "var": "pvx"
+                  }
+                },
+                {
+                  "op": "motion_changeyby",
+                  "DY": {
+                    "var": "pvy"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_subtract",
+                    "NUM1": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "pvy"
+                      },
+                      "NUM2": 0.95
+                    },
+                    "NUM2": 0.16
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_multiply",
+                    "NUM1": {
+                      "var": "pvx"
+                    },
+                    "NUM2": 0.96
+                  }
+                },
+                {
+                  "op": "looks_changesizeby",
+                  "CHANGE": -5
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "pghost"
+                    },
+                    "NUM2": 7
+                  }
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": {
+                    "var": "pghost"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Shard",
+      "layerOrder": 2,
+      "x": 250,
+      "y": 200,
+      "visible": false,
+      "variables": [
+        {
+          "name": "isClone",
+          "value": 0
+        },
+        {
+          "name": "role",
+          "value": 0
+        },
+        {
+          "name": "sx",
+          "value": 0
+        },
+        {
+          "name": "sy",
+          "value": 0
+        },
+        {
+          "name": "i",
+          "value": 0
+        },
+        {
+          "name": "pvx",
+          "value": 0
+        },
+        {
+          "name": "pvy",
+          "value": 0
+        },
+        {
+          "name": "plife",
+          "value": 0
+        },
+        {
+          "name": "pghost",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "shard_core",
+          "file": "assets/shard_core.svg",
+          "rotationCenterX": 16,
+          "rotationCenterY": 16
+        }
+      ],
+      "sounds": [
+        {
+          "name": "collect",
+          "file": "assets/collect.wav"
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 100
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            },
+            {
+              "op": "motion_pointindirection",
+              "DIRECTION": 0
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "clearField"
+          },
+          "next": [
+            {
+              "op": "control_delete_this_clone"
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "spawnShards"
+          },
+          "next": [
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "isClone"
+                },
+                "OPERAND2": 0
+              },
+              "SUBSTACK": [
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "spawnWave"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_if_else",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "role"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "shardFly"
+                },
+                {
+                  "op": "control_delete_this_clone"
+                }
+              ],
+              "SUBSTACK2": [
+                {
+                  "op": "motion_gotoxy",
+                  "X": {
+                    "var": "sx"
+                  },
+                  "Y": {
+                    "var": "sy"
+                  }
+                },
+                {
+                  "op": "looks_show"
+                },
+                {
+                  "op": "motion_pointindirection",
+                  "DIRECTION": 0
+                },
+                {
+                  "op": "looks_setsizeto",
+                  "SIZE": 100
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "control_forever",
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "motion_changexby",
+                          "DX": {
+                            "op": "operator_subtract",
+                            "NUM1": 0,
+                            "NUM2": {
+                              "var": "speed"
+                            }
+                          }
+                        },
+                        {
+                          "op": "motion_turnright",
+                          "DEGREES": 6
+                        },
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "op": "motion_xposition"
+                            },
+                            "OPERAND2": -250
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "control_delete_this_clone"
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "control_if",
+                              "CONDITION": {
+                                "op": "operator_and",
+                                "OPERAND1": {
+                                  "op": "operator_lt",
+                                  "OPERAND1": {
+                                    "op": "operator_mathop",
+                                    "NUM": {
+                                      "op": "operator_subtract",
+                                      "NUM1": {
+                                        "op": "motion_xposition"
+                                      },
+                                      "NUM2": {
+                                        "var": "px"
+                                      }
+                                    },
+                                    "OPERATOR": "abs"
+                                  },
+                                  "OPERAND2": 32
+                                },
+                                "OPERAND2": {
+                                  "op": "operator_lt",
+                                  "OPERAND1": {
+                                    "op": "operator_mathop",
+                                    "NUM": {
+                                      "op": "operator_subtract",
+                                      "NUM1": {
+                                        "op": "motion_yposition"
+                                      },
+                                      "NUM2": {
+                                        "var": "py"
+                                      }
+                                    },
+                                    "OPERATOR": "abs"
+                                  },
+                                  "OPERAND2": 32
+                                }
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "data_changevariableby",
+                                  "VARIABLE": {
+                                    "var": "score"
+                                  },
+                                  "VALUE": {
+                                    "op": "operator_multiply",
+                                    "NUM1": {
+                                      "var": "combo"
+                                    },
+                                    "NUM2": 10
+                                  }
+                                },
+                                {
+                                  "op": "data_changevariableby",
+                                  "VARIABLE": {
+                                    "var": "shards"
+                                  },
+                                  "VALUE": 1
+                                },
+                                {
+                                  "op": "control_if",
+                                  "CONDITION": {
+                                    "op": "operator_lt",
+                                    "OPERAND1": {
+                                      "var": "combo"
+                                    },
+                                    "OPERAND2": 8
+                                  },
+                                  "SUBSTACK": [
+                                    {
+                                      "op": "data_changevariableby",
+                                      "VARIABLE": {
+                                        "var": "combo"
+                                      },
+                                      "VALUE": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "data_setvariableto",
+                                  "VARIABLE": {
+                                    "var": "comboTimer"
+                                  },
+                                  "VALUE": 104
+                                },
+                                {
+                                  "op": "sound_play",
+                                  "SOUND_MENU": "collect"
+                                },
+                                {
+                                  "op": "looks_setsizeto",
+                                  "SIZE": 70
+                                },
+                                {
+                                  "op": "procedures_call",
+                                  "PROCCODE": "shatter %s",
+                                  "ARGS": [
+                                    5
+                                  ]
+                                },
+                                {
+                                  "op": "control_delete_this_clone"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_delete_this_clone"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "spawnWave",
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "i"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "spawnCount"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sx"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "spawnX"
+                    },
+                    "NUM2": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "i"
+                      },
+                      "NUM2": {
+                        "var": "spawnDx"
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sy"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "spawnY"
+                    },
+                    "NUM2": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "i"
+                      },
+                      "NUM2": {
+                        "var": "spawnDy"
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                },
+                {
+                  "op": "data_changevariableby",
+                  "VARIABLE": {
+                    "var": "i"
+                  },
+                  "VALUE": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "shatter %s",
+          "ARG_NAMES": [
+            "n"
+          ],
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "op": "argument_reporter_string_number",
+                "VALUE": "n"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -4.5,
+                    "TO": 4.5
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -2,
+                    "TO": 5.5
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "plife"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": 10,
+                    "TO": 17
+                  }
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "shardFly",
+          "next": [
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "plife"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "motion_changexby",
+                  "DX": {
+                    "var": "pvx"
+                  }
+                },
+                {
+                  "op": "motion_changeyby",
+                  "DY": {
+                    "var": "pvy"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_subtract",
+                    "NUM1": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "pvy"
+                      },
+                      "NUM2": 0.96
+                    },
+                    "NUM2": 0.18
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_multiply",
+                    "NUM1": {
+                      "var": "pvx"
+                    },
+                    "NUM2": 0.94
+                  }
+                },
+                {
+                  "op": "looks_changesizeby",
+                  "CHANGE": -5
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "pghost"
+                    },
+                    "NUM2": 7
+                  }
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": {
+                    "var": "pghost"
+                  }
+                },
+                {
+                  "op": "motion_turnright",
+                  "DEGREES": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Hazard",
+      "layerOrder": 3,
+      "x": 250,
+      "y": -150,
+      "visible": false,
+      "variables": [
+        {
+          "name": "isClone",
+          "value": 0
+        },
+        {
+          "name": "role",
+          "value": 0
+        },
+        {
+          "name": "sx",
+          "value": 0
+        },
+        {
+          "name": "sy",
+          "value": 0
+        },
+        {
+          "name": "side",
+          "value": -1
+        },
+        {
+          "name": "i",
+          "value": 0
+        },
+        {
+          "name": "pvx",
+          "value": 0
+        },
+        {
+          "name": "pvy",
+          "value": 0
+        },
+        {
+          "name": "plife",
+          "value": 0
+        },
+        {
+          "name": "pghost",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "hazard_floor",
+          "file": "assets/hazard_floor.svg",
+          "rotationCenterX": 19,
+          "rotationCenterY": 28
+        },
+        {
+          "name": "hazard_ceiling",
+          "file": "assets/hazard_ceiling.svg",
+          "rotationCenterX": 19,
+          "rotationCenterY": 28
+        }
+      ],
+      "sounds": [
+        {
+          "name": "hit",
+          "file": "assets/hit.wav"
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 100
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "clearField"
+          },
+          "next": [
+            {
+              "op": "control_delete_this_clone"
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "spawnHazards"
+          },
+          "next": [
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "isClone"
+                },
+                "OPERAND2": 0
+              },
+              "SUBSTACK": [
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "spawnWave"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_if_else",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "role"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "hazardFly"
+                },
+                {
+                  "op": "control_delete_this_clone"
+                }
+              ],
+              "SUBSTACK2": [
+                {
+                  "op": "motion_gotoxy",
+                  "X": {
+                    "var": "sx"
+                  },
+                  "Y": {
+                    "var": "sy"
+                  }
+                },
+                {
+                  "op": "looks_show"
+                },
+                {
+                  "op": "looks_setsizeto",
+                  "SIZE": 100
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "control_forever",
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "motion_changexby",
+                          "DX": {
+                            "op": "operator_subtract",
+                            "NUM1": 0,
+                            "NUM2": {
+                              "var": "speed"
+                            }
+                          }
+                        },
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "op": "motion_xposition"
+                            },
+                            "OPERAND2": -245
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "control_delete_this_clone"
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "control_if_else",
+                              "CONDITION": {
+                                "op": "operator_lt",
+                                "OPERAND1": {
+                                  "var": "side"
+                                },
+                                "OPERAND2": 0
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "control_if",
+                                  "CONDITION": {
+                                    "op": "operator_and",
+                                    "OPERAND1": {
+                                      "op": "operator_and",
+                                      "OPERAND1": {
+                                        "op": "operator_lt",
+                                        "OPERAND1": {
+                                          "var": "invuln"
+                                        },
+                                        "OPERAND2": 1
+                                      },
+                                      "OPERAND2": {
+                                        "op": "operator_lt",
+                                        "OPERAND1": {
+                                          "op": "operator_mathop",
+                                          "NUM": {
+                                            "op": "operator_subtract",
+                                            "NUM1": {
+                                              "op": "motion_xposition"
+                                            },
+                                            "NUM2": {
+                                              "var": "px"
+                                            }
+                                          },
+                                          "OPERATOR": "abs"
+                                        },
+                                        "OPERAND2": 30
+                                      }
+                                    },
+                                    "OPERAND2": {
+                                      "op": "operator_lt",
+                                      "OPERAND1": {
+                                        "var": "py"
+                                      },
+                                      "OPERAND2": -44
+                                    }
+                                  },
+                                  "SUBSTACK": [
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "invuln"
+                                      },
+                                      "VALUE": 80
+                                    },
+                                    {
+                                      "op": "data_changevariableby",
+                                      "VARIABLE": {
+                                        "var": "lives"
+                                      },
+                                      "VALUE": -1
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "combo"
+                                      },
+                                      "VALUE": 1
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "comboTimer"
+                                      },
+                                      "VALUE": 0
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "flash"
+                                      },
+                                      "VALUE": 12
+                                    },
+                                    {
+                                      "op": "sound_play",
+                                      "SOUND_MENU": "hit"
+                                    },
+                                    {
+                                      "op": "looks_setsizeto",
+                                      "SIZE": 75
+                                    },
+                                    {
+                                      "op": "procedures_call",
+                                      "PROCCODE": "shatter %s",
+                                      "ARGS": [
+                                        4
+                                      ]
+                                    },
+                                    {
+                                      "op": "control_delete_this_clone"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "SUBSTACK2": [
+                                {
+                                  "op": "control_if",
+                                  "CONDITION": {
+                                    "op": "operator_and",
+                                    "OPERAND1": {
+                                      "op": "operator_and",
+                                      "OPERAND1": {
+                                        "op": "operator_lt",
+                                        "OPERAND1": {
+                                          "var": "invuln"
+                                        },
+                                        "OPERAND2": 1
+                                      },
+                                      "OPERAND2": {
+                                        "op": "operator_lt",
+                                        "OPERAND1": {
+                                          "op": "operator_mathop",
+                                          "NUM": {
+                                            "op": "operator_subtract",
+                                            "NUM1": {
+                                              "op": "motion_xposition"
+                                            },
+                                            "NUM2": {
+                                              "var": "px"
+                                            }
+                                          },
+                                          "OPERATOR": "abs"
+                                        },
+                                        "OPERAND2": 30
+                                      }
+                                    },
+                                    "OPERAND2": {
+                                      "op": "operator_gt",
+                                      "OPERAND1": {
+                                        "var": "py"
+                                      },
+                                      "OPERAND2": 44
+                                    }
+                                  },
+                                  "SUBSTACK": [
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "invuln"
+                                      },
+                                      "VALUE": 80
+                                    },
+                                    {
+                                      "op": "data_changevariableby",
+                                      "VARIABLE": {
+                                        "var": "lives"
+                                      },
+                                      "VALUE": -1
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "combo"
+                                      },
+                                      "VALUE": 1
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "comboTimer"
+                                      },
+                                      "VALUE": 0
+                                    },
+                                    {
+                                      "op": "data_setvariableto",
+                                      "VARIABLE": {
+                                        "var": "flash"
+                                      },
+                                      "VALUE": 12
+                                    },
+                                    {
+                                      "op": "sound_play",
+                                      "SOUND_MENU": "hit"
+                                    },
+                                    {
+                                      "op": "looks_setsizeto",
+                                      "SIZE": 75
+                                    },
+                                    {
+                                      "op": "procedures_call",
+                                      "PROCCODE": "shatter %s",
+                                      "ARGS": [
+                                        4
+                                      ]
+                                    },
+                                    {
+                                      "op": "control_delete_this_clone"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_delete_this_clone"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "spawnWave",
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "i"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "spawnCount"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sx"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "spawnX"
+                    },
+                    "NUM2": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "i"
+                      },
+                      "NUM2": {
+                        "var": "spawnDx"
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sy"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "spawnY"
+                    },
+                    "NUM2": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "i"
+                      },
+                      "NUM2": {
+                        "var": "spawnDy"
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "spawnCeil"
+                    },
+                    "OPERAND2": 1
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "side"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": "hazard_ceiling"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "side"
+                      },
+                      "VALUE": -1
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": "hazard_floor"
+                    }
+                  ]
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                },
+                {
+                  "op": "data_changevariableby",
+                  "VARIABLE": {
+                    "var": "i"
+                  },
+                  "VALUE": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "shatter %s",
+          "ARG_NAMES": [
+            "n"
+          ],
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "op": "argument_reporter_string_number",
+                "VALUE": "n"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -4,
+                    "TO": 4
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -2,
+                    "TO": 5
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "plife"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": 10,
+                    "TO": 16
+                  }
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "hazardFly",
+          "next": [
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "plife"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "motion_changexby",
+                  "DX": {
+                    "var": "pvx"
+                  }
+                },
+                {
+                  "op": "motion_changeyby",
+                  "DY": {
+                    "var": "pvy"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_subtract",
+                    "NUM1": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "pvy"
+                      },
+                      "NUM2": 0.96
+                    },
+                    "NUM2": 0.18
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_multiply",
+                    "NUM1": {
+                      "var": "pvx"
+                    },
+                    "NUM2": 0.94
+                  }
+                },
+                {
+                  "op": "looks_changesizeby",
+                  "CHANGE": -5
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "pghost"
+                    },
+                    "NUM2": 7
+                  }
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": {
+                    "var": "pghost"
+                  }
+                },
+                {
+                  "op": "motion_turnright",
+                  "DEGREES": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "GridTile",
+      "layerOrder": 1,
+      "x": 0,
+      "y": 0,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "tileOffset",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "grid_tile",
+          "file": "assets/grid_tile.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 110
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "tileOffset"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_create_clone_of",
+              "CLONE_OPTION": "_myself_"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "tileOffset"
+              },
+              "VALUE": 480
+            },
+            {
+              "op": "control_create_clone_of",
+              "CLONE_OPTION": "_myself_"
+            },
+            {
+              "op": "looks_hide"
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "motion_gotoxy",
+              "X": {
+                "var": "tileOffset"
+              },
+              "Y": 0
+            },
+            {
+              "op": "looks_show"
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "playing"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "motion_changexby",
+                      "DX": {
+                        "op": "operator_subtract",
+                        "NUM1": 0,
+                        "NUM2": {
+                          "var": "speed"
+                        }
+                      }
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "motion_changexby",
+                      "DX": -0.9
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_lt",
+                    "OPERAND1": {
+                      "op": "motion_xposition"
+                    },
+                    "OPERAND2": -480
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "motion_changexby",
+                      "DX": 960
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Screen",
+      "layerOrder": 14,
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "rotationStyle": "don't rotate",
+      "currentCostume": 0,
+      "variables": [
+        {
+          "name": "role",
+          "value": 0
+        },
+        {
+          "name": "sx",
+          "value": 0
+        },
+        {
+          "name": "sy",
+          "value": 0
+        },
+        {
+          "name": "pvx",
+          "value": 0
+        },
+        {
+          "name": "pvy",
+          "value": 0
+        },
+        {
+          "name": "plife",
+          "value": 0
+        },
+        {
+          "name": "pghost",
+          "value": 0
+        },
+        {
+          "name": "fxTimer",
+          "value": 8
+        }
+      ],
+      "costumes": [
+        {
+          "name": "screen_title",
+          "file": "assets/screen_title.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "screen_clear",
+          "file": "assets/screen_clear.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "screen_gameover",
+          "file": "assets/screen_gameover.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "spark_core",
+          "file": "assets/spark_core.svg",
+          "rotationCenterX": 10,
+          "rotationCenterY": 10
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "motion_gotoxy",
+              "X": 0,
+              "Y": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "fxTimer"
+              },
+              "VALUE": 8
+            },
+            {
+              "op": "looks_switchcostumeto",
+              "COSTUME": "screen_title"
+            },
+            {
+              "op": "looks_show"
+            },
+            {
+              "op": "looks_gotofrontback",
+              "FRONT_BACK": "front"
+            }
+          ]
+        },
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "title"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": "screen_title"
+                    },
+                    {
+                      "op": "looks_show"
+                    },
+                    {
+                      "op": "looks_gotofrontback",
+                      "FRONT_BACK": "front"
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "clear"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": "screen_clear"
+                    },
+                    {
+                      "op": "looks_show"
+                    },
+                    {
+                      "op": "looks_gotofrontback",
+                      "FRONT_BACK": "front"
+                    },
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "fxTimer"
+                      },
+                      "VALUE": -1
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "fxTimer"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "fxTimer"
+                          },
+                          "VALUE": 9
+                        },
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "confetti"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "gameover"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": "screen_gameover"
+                    },
+                    {
+                      "op": "looks_show"
+                    },
+                    {
+                      "op": "looks_gotofrontback",
+                      "FRONT_BACK": "front"
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "playing"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "clearField"
+          },
+          "next": [
+            {
+              "op": "control_delete_this_clone"
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "control_if_else",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "role"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "motion_gotoxy",
+                  "X": {
+                    "var": "sx"
+                  },
+                  "Y": {
+                    "var": "sy"
+                  }
+                },
+                {
+                  "op": "looks_switchcostumeto",
+                  "COSTUME": "spark_core"
+                },
+                {
+                  "op": "looks_setsizeto",
+                  "SIZE": {
+                    "op": "operator_random",
+                    "FROM": 55,
+                    "TO": 95
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": 0
+                },
+                {
+                  "op": "procedures_call",
+                  "PROCCODE": "floatSpark"
+                },
+                {
+                  "op": "control_delete_this_clone"
+                }
+              ],
+              "SUBSTACK2": [
+                {
+                  "op": "control_delete_this_clone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "confetti",
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": 5,
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sx"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -220,
+                    "TO": 220
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sy"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -110,
+                    "TO": 120
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -2.4,
+                    "TO": 2.4
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": -2.2,
+                    "TO": 2.2
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "plife"
+                  },
+                  "VALUE": {
+                    "op": "operator_random",
+                    "FROM": 14,
+                    "TO": 22
+                  }
+                },
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "role"
+              },
+              "VALUE": 0
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "floatSpark",
+          "next": [
+            {
+              "op": "control_repeat",
+              "TIMES": {
+                "var": "plife"
+              },
+              "SUBSTACK": [
+                {
+                  "op": "motion_changexby",
+                  "DX": {
+                    "var": "pvx"
+                  }
+                },
+                {
+                  "op": "motion_changeyby",
+                  "DY": {
+                    "var": "pvy"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvy"
+                  },
+                  "VALUE": {
+                    "op": "operator_subtract",
+                    "NUM1": {
+                      "op": "operator_multiply",
+                      "NUM1": {
+                        "var": "pvy"
+                      },
+                      "NUM2": 0.98
+                    },
+                    "NUM2": 0.08
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pvx"
+                  },
+                  "VALUE": {
+                    "op": "operator_multiply",
+                    "NUM1": {
+                      "var": "pvx"
+                    },
+                    "NUM2": 0.98
+                  }
+                },
+                {
+                  "op": "looks_changesizeby",
+                  "CHANGE": -2
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "pghost"
+                  },
+                  "VALUE": {
+                    "op": "operator_add",
+                    "NUM1": {
+                      "var": "pghost"
+                    },
+                    "NUM2": 5
+                  }
+                },
+                {
+                  "op": "looks_seteffectto",
+                  "EFFECT": "GHOST",
+                  "VALUE": {
+                    "var": "pghost"
+                  }
+                },
+                {
+                  "op": "motion_turnright",
+                  "DEGREES": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Flash",
+      "layerOrder": 5,
+      "x": 0,
+      "y": 0,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "costumes": [
+        {
+          "name": "flash_white",
+          "file": "assets/flash_white.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "motion_gotoxy",
+              "X": 0,
+              "Y": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_gt",
+                    "OPERAND1": {
+                      "var": "flash"
+                    },
+                    "OPERAND2": 0
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_show"
+                    },
+                    {
+                      "op": "looks_seteffectto",
+                      "EFFECT": "GHOST",
+                      "VALUE": {
+                        "op": "operator_subtract",
+                        "NUM1": 100,
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "var": "flash"
+                          },
+                          "NUM2": 4
+                        }
+                      }
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "SyncPips",
+      "layerOrder": 6,
+      "x": -300,
+      "y": -250,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "idx",
+          "value": 1
+        }
+      ],
+      "costumes": [
+        {
+          "name": "pip_dim",
+          "file": "assets/pip_dim.svg",
+          "rotationCenterX": 6,
+          "rotationCenterY": 7
+        },
+        {
+          "name": "pip_lit",
+          "file": "assets/pip_lit.svg",
+          "rotationCenterX": 6,
+          "rotationCenterY": 7
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "procedures_call",
+              "PROCCODE": "makePips"
+            },
+            {
+              "op": "looks_hide"
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "motion_gotoxy",
+              "X": {
+                "op": "operator_add",
+                "NUM1": -184,
+                "NUM2": {
+                  "op": "operator_multiply",
+                  "NUM1": {
+                    "op": "operator_subtract",
+                    "NUM1": {
+                      "var": "idx"
+                    },
+                    "NUM2": 1
+                  },
+                  "NUM2": 16
+                }
+              },
+              "Y": -152
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 100
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_not",
+                        "OPERAND": {
+                          "op": "operator_lt",
+                          "OPERAND1": {
+                            "var": "shards"
+                          },
+                          "OPERAND2": {
+                            "var": "idx"
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "looks_switchcostumeto",
+                          "COSTUME": "pip_lit"
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "looks_switchcostumeto",
+                          "COSTUME": "pip_dim"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "makePips",
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "idx"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": 24,
+              "SUBSTACK": [
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                },
+                {
+                  "op": "data_changevariableby",
+                  "VARIABLE": {
+                    "var": "idx"
+                  },
+                  "VALUE": 1
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "idx"
+              },
+              "VALUE": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "LifeMeter",
+      "layerOrder": 7,
+      "x": 188,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "costumes": [
+        {
+          "name": "lives_0",
+          "file": "assets/lives_0.svg",
+          "rotationCenterX": 38,
+          "rotationCenterY": 11
+        },
+        {
+          "name": "lives_1",
+          "file": "assets/lives_1.svg",
+          "rotationCenterX": 38,
+          "rotationCenterY": 11
+        },
+        {
+          "name": "lives_2",
+          "file": "assets/lives_2.svg",
+          "rotationCenterX": 38,
+          "rotationCenterY": 11
+        },
+        {
+          "name": "lives_3",
+          "file": "assets/lives_3.svg",
+          "rotationCenterX": 38,
+          "rotationCenterY": 11
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "var": "lives"
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "ComboMeter",
+      "layerOrder": 8,
+      "x": 55,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "costumes": [
+        {
+          "name": "combo_1",
+          "file": "assets/combo_1.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_2",
+          "file": "assets/combo_2.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_3",
+          "file": "assets/combo_3.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_4",
+          "file": "assets/combo_4.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_5",
+          "file": "assets/combo_5.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_6",
+          "file": "assets/combo_6.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_7",
+          "file": "assets/combo_7.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        },
+        {
+          "name": "combo_8",
+          "file": "assets/combo_8.svg",
+          "rotationCenterX": 37,
+          "rotationCenterY": 20
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "combo"
+                      }
+                    },
+                    {
+                      "op": "looks_setsizeto",
+                      "SIZE": {
+                        "op": "operator_add",
+                        "NUM1": 100,
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "op": "operator_subtract",
+                            "NUM1": {
+                              "var": "combo"
+                            },
+                            "NUM2": 1
+                          },
+                          "NUM2": 3
+                        }
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Score10k",
+      "layerOrder": 9,
+      "x": -206,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "d",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "d"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "score"
+                              },
+                              "NUM2": 10000
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Score1k",
+      "layerOrder": 10,
+      "x": -181,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "d",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "d"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "score"
+                              },
+                              "NUM2": 1000
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Score100",
+      "layerOrder": 11,
+      "x": -156,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "d",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "d"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "score"
+                              },
+                              "NUM2": 100
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Score10",
+      "layerOrder": 12,
+      "x": -131,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "d",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "d"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "score"
+                              },
+                              "NUM2": 10
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
+      "name": "Score1",
+      "layerOrder": 13,
+      "x": -106,
+      "y": 143,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "d",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "d"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "title"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "score"
+                              },
+                              "NUM2": 1
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

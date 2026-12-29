@@ -72,20 +72,91 @@ export interface HeadlessSession {
   runtime: VmRuntime;
   target(name: string): VmTarget;
   sayEvents: SayEvent[];
-  /** One manual step; currentStepTime is initialized to 60fps by default. */
+  /** One manual step (one 60fps tick); currentStepTime is initialized to 60fps by default. */
   step(count?: number): void;
+  /** Press/release a Scratch key ("space", "up arrow", "a", ...). */
+  keyDown(key: string): void;
+  keyUp(key: string): void;
+  /** Press/release the mouse at Scratch coordinates (480x360 stage). */
+  mouseDown(x: number, y: number): void;
+  mouseUp(x: number, y: number): void;
 }
 
-/** Load an .sb3 into scratch-vm headlessly (no renderer/storage required for SVG projects). */
+interface IoDevicesLike {
+  keyboard?: { postData(data: { key: string; isDown: boolean }): void };
+  mouse?: {
+    postData(data: {
+      x: number;
+      y: number;
+      canvasWidth: number;
+      canvasHeight: number;
+      isDown: boolean;
+    }): void;
+  };
+}
+
+function toDomKey(key: string): string {
+  switch (key) {
+    case "space":
+      return " ";
+    case "up arrow":
+      return "ArrowUp";
+    case "down arrow":
+      return "ArrowDown";
+    case "left arrow":
+      return "ArrowLeft";
+    case "right arrow":
+      return "ArrowRight";
+    case "enter":
+      return "Enter";
+    default:
+      return key;
+  }
+}
+
+/**
+ * Load an .sb3 into scratch-vm headlessly (no renderer/storage required for SVG projects).
+ *
+ * Without a renderer, scratch-vm's sequencer would keep ticking threads until its
+ * 12ms budget expires, since `requestRedraw` is only called by rendered targets.
+ * We emulate one redraw request per tick so each `step()` advances exactly one
+ * frame, matching the Scratch player's 30fps/60fps thread scheduling.
+ */
 export async function loadHeadless(sb3: Uint8Array): Promise<HeadlessSession> {
   const vm = new VM();
   await vm.loadProject(sb3);
   const runtime = vm.runtime;
   runtime.currentStepTime = 1000 / 60;
+  const internal = runtime as unknown as {
+    redrawRequested?: boolean;
+    sequencer?: { stepThread?: (thread: unknown) => unknown };
+  };
+  const sequencer = internal.sequencer;
+  if (sequencer && typeof sequencer.stepThread === "function") {
+    const originalStepThread = sequencer.stepThread.bind(sequencer);
+    sequencer.stepThread = (thread: unknown) => {
+      const result = originalStepThread(thread);
+      internal.redrawRequested = true;
+      return result;
+    };
+  }
   const sayEvents: SayEvent[] = [];
   runtime.on("SAY", (target: VmTarget, type: string, text: string) => {
     sayEvents.push({ target: target.getName(), type, text });
   });
+  const io = (runtime as unknown as { ioDevices?: IoDevicesLike }).ioDevices;
+  const postMouse = (x: number, y: number, isDown: boolean) => {
+    if (!io?.mouse) throw new Error("scratch-vm mouse device is unavailable");
+    const clientX = Math.max(1, Math.min(479, Math.round(x + 240)));
+    const clientY = Math.max(1, Math.min(359, Math.round(180 - y)));
+    io.mouse.postData({
+      x: clientX,
+      y: clientY,
+      canvasWidth: 480,
+      canvasHeight: 360,
+      isDown,
+    });
+  };
   return {
     vm,
     runtime,
@@ -97,6 +168,20 @@ export async function loadHeadless(sb3: Uint8Array): Promise<HeadlessSession> {
     sayEvents,
     step(count = 1) {
       for (let i = 0; i < count; i++) runtime._step();
+    },
+    keyDown(key: string) {
+      if (!io?.keyboard) throw new Error("scratch-vm keyboard device is unavailable");
+      io.keyboard.postData({ key: toDomKey(key), isDown: true });
+    },
+    keyUp(key: string) {
+      if (!io?.keyboard) throw new Error("scratch-vm keyboard device is unavailable");
+      io.keyboard.postData({ key: toDomKey(key), isDown: false });
+    },
+    mouseDown(x: number, y: number) {
+      postMouse(x, y, true);
+    },
+    mouseUp(x: number, y: number) {
+      postMouse(x, y, false);
     },
   };
 }

@@ -453,6 +453,13 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   - `decompileSb3(sb3, catalog)` → `{ source, assets, projectJson }`
   - `validateWithScratchParser(sb3)`（Promise）
   - `loadHeadless(sb3)` / `installFakeClock()`（ヘッドレス VM テスト用）
+    - `HeadlessSession.step(count)` は 1 呼び出し = 1 VM ティック。レンダラなしでは
+      `requestRedraw` が呼ばれずシーケンサが 1 ティック内で時間予算まで複数フレームを
+      進めてしまうため、フレーム制御されるゲームを決定的に検証できるよう
+      ティック末尾で redraw 要求をエミュレートする。
+    - 入力ヘルパー `keyDown(key)` / `keyUp(key)`（`"space"`, `"up arrow"`, `"a"` など）、
+      `mouseDown(x, y)` / `mouseUp(x, y)`（480x360 ステージ座標、原点は中央）で
+      `sensing_keypressed` / `sensing_mousedown` などをヘッドレスに駆動できる。
 - CLI（`npm run sb3json -- <cmd>` / `node src/cli.ts`）:
   - `sb3json validate <file.sb3.json>`
   - `sb3json build <file.sb3.json> [-o out.sb3]`（既定出力: `.sb3.json` を `.sb3` に置換）
@@ -463,7 +470,7 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
 
 ## 9. テスト戦略と実装状況
 
-`npm test` で 42 テスト（10 ファイル）を実行する。
+`npm test` で 49 テスト（11 ファイル）を実行する。
 
 - `test/schema.test.ts`: 正常/異常ソースの Zod パース、`layerOrder` 制約、JSON Schema 生成の一致、JSON/Zod エラーの行:列。
 - `test/validate.test.ts`: 未定義参照、重複、メニュー値（大文字小文字の扱いを含む）、形状不一致、拡張未宣言、
@@ -482,12 +489,22 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   バイト一致と冪等性を確認する網羅テスト。特殊 4 ブロックは `procedures.test.ts` で検証。
 - `test/assets.test.ts`: SVG/WAV/MP3 アセットの読み込み・md5 集約・メタデータ・往復、
   欠落/未対応拡張子/絶対パス/トラバーサルなどのアセットエラー。
-- `test/headless.test.ts`: `scratch-parser` ラッパーと疑似タイマーによる決定的な VM 実行。
+- `test/headless.test.ts`: `scratch-parser` ラッパー、疑似タイマー、1 ティック実行、
+  キー / マウス入力ヘルパーによる決定的な VM 実行。
+- `test/neon-flux.test.ts`: サンプルゲーム NEON FLUX の検証。ソースのコンパイル / `scratch-parser` 通過、
+  コミット済み `games/neon-flux/dist/neon-flux.sb3` と再コンパイル結果の一致、
+  逆コンパイル→再コンパイルの正準形 / `.sb3` バイト一致、WAV アセット、
+  ヘッドレス入力によるタイトル→開始（キー / マウス）→重力反転→コア取得 / コンボ / HUD 更新→
+  被弾→ゲームオーバー→リトライ→緑の旗リスタート→オートパイロットによるクリアと
+  クリア画面の演出・再スタートを確認。
 - `test/cli.test.ts`: validate/build/decompile の一連の CLI 動作、タイムゾーンを跨いだ
   再現性、失敗時に出力しないこと。
 - 実装ファイル: `src/schema/`, `src/catalog/`, `src/procedures.ts`, `src/scope.ts`, `src/validate.ts`,
   `src/compile.ts`, `src/decompile.ts`, `src/assets.ts`, `src/sb3.ts`, `src/headless.ts`, `src/cli.ts`,
   `examples/cat.sb3.json`, `examples/assets/*.svg`。
+- 実プロジェクト例: `games/neon-flux/`（sb3json ソース、SVG / WAV アセット、生成スクリプト、
+  生成済み `dist/neon-flux.sb3`）。v0 のカタログ範囲（コア + カスタムブロック + pen）のみを使用し、
+  モニター・コメント・クラウド変数は使用していない。
 - 追加検証として、scratch-vm 同梱の 5 スプライト・ペン拡張・カスタムブロック入り実プロジェクト
   （コメント除去後）を逆コンパイル→再コンパイルし、`scratch-parser` 通過と逆コンパイル冪等性を確認済み。
 
