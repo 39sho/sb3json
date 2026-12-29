@@ -90,6 +90,10 @@ export const VariableDeclSchema = z
   .strictObject({
     name: z.string().min(1),
     value: ScalarValueSchema,
+    cloud: z
+      .literal(true)
+      .optional()
+      .meta({ description: "クラウド変数（ステージのみ・数値のみ・最大10個）" }),
   })
   .meta({ id: "VariableDecl", description: "変数宣言（ステージ=グローバル、スプライト=ローカル）" });
 

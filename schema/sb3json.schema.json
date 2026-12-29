@@ -151,6 +151,11 @@
             "number",
             "boolean"
           ]
+        },
+        "cloud": {
+          "description": "クラウド変数（ステージのみ・数値のみ・最大10個）",
+          "type": "boolean",
+          "const": true
         }
       },
       "required": [

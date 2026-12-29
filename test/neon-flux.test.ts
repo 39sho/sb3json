@@ -26,7 +26,10 @@ function compileGame() {
   assert.equal(hasErrors(compiled.diagnostics), false);
   assert.ok(compiled.projectJson);
   assert.ok(compiled.sb3);
-  return { parsed, compiled: compiled as typeof compiled & { projectJson: SerializedProject; sb3: Uint8Array } };
+  return {
+    parsed,
+    compiled: compiled as typeof compiled & { projectJson: SerializedProject; sb3: Uint8Array },
+  };
 }
 
 type AnyTarget = {
@@ -47,11 +50,14 @@ function gameVar(session: HeadlessSession, name: string): unknown {
   return entry.value;
 }
 
-function localVar(session: HeadlessSession, targetName: string, name: string): unknown {
-  const target = session.target(targetName);
+function localVarOn(target: AnyTarget, name: string): unknown {
   const entry = Object.values(target.variables).find((v) => v.name === name);
-  assert.ok(entry, `local variable ${name} not found on ${targetName}`);
+  assert.ok(entry, `local variable ${name} not found on ${target.getName()}`);
   return entry.value;
+}
+
+function localVar(session: HeadlessSession, targetName: string, name: string): unknown {
+  return localVarOn(session.target(targetName) as unknown as AnyTarget, name);
 }
 
 function clonesOf(session: HeadlessSession, spriteName: string): AnyTarget[] {
@@ -72,11 +78,46 @@ function resetToTitle(session: HeadlessSession): void {
   session.step(3);
 }
 
-function startByKeyboard(session: HeadlessSession): void {
+function enterSelect(session: HeadlessSession): void {
   session.keyDown("space");
   session.step();
   session.keyUp("space");
+  session.step(2);
+}
+
+function launchSelectedStage(session: HeadlessSession): void {
+  session.keyDown("space");
   session.step();
+  session.keyUp("space");
+  session.step(2);
+}
+
+function startStage1(session: HeadlessSession): void {
+  resetToTitle(session);
+  enterSelect(session);
+  launchSelectedStage(session);
+}
+
+function decodeBoard(board: number): { r1: number; r2: number; r3: number } {
+  return {
+    r1: Math.floor(board / 100000000) % 10000,
+    r2: Math.floor(board / 10000) % 10000,
+    r3: board % 10000,
+  };
+}
+
+function digitsOf(score: number): number[] {
+  const s = score % 10000;
+  return [Math.floor(s / 1000) % 10, Math.floor(s / 100) % 10, Math.floor(s / 10) % 10, s % 10];
+}
+
+function leaderboardRowDigits(session: HeadlessSession, row: number): number[] {
+  const clones = clonesOf(session, "Leaderboard")
+    .filter((c) => Number(localVarOn(c, "row")) === row)
+    .sort((a, b) => a.x - b.x);
+  assert.equal(clones.length, 4);
+  // Costumes are digit_0..digit_9, so currentCostume is the displayed digit.
+  return clones.map((c) => c.currentCostume);
 }
 
 async function loadGame(): Promise<HeadlessSession> {
@@ -104,6 +145,7 @@ test("NEON FLUX source compiles, matches the committed dist, and ships rich play
       "Hazard",
       "GridTile",
       "Screen",
+      "Leaderboard",
       "Flash",
       "SyncPips",
       "LifeMeter",
@@ -122,8 +164,12 @@ test("NEON FLUX source compiles, matches the committed dist, and ships rich play
     "spawnHazards",
     "spawnShards",
     "startRun",
+    "submitScore",
   ]);
-  assert.equal(Object.keys(stage.variables).length >= 20, true);
+  // One numeric cloud variable stores the packed top 3 scores.
+  const cloudEntry = Object.values(stage.variables).find((v) => v[0] === "cloudBoard");
+  assert.deepEqual(cloudEntry, ["cloudBoard", 1000000000000, true]);
+  assert.equal(stage.costumes.length, 3);
 
   const allOpcodes = new Set<string>();
   const allProccodes = new Set<string>();
@@ -158,12 +204,15 @@ test("NEON FLUX source compiles, matches the committed dist, and ships rich play
     "finishClear",
     "finishOver",
     "spawnNext",
+    "prevStage",
+    "nextStage",
     "spawnWave",
     "shatter %s",
     "burst %s",
     "fly",
     "shardFly",
     "hazardFly",
+    "makeBoard",
     "confetti",
     "floatSpark",
     "makePips",
@@ -174,7 +223,15 @@ test("NEON FLUX source compiles, matches the committed dist, and ships rich play
   // Audio assets are valid WAVs and the BGM is a ~7.5s loop.
   const bgm = probeWav(new Uint8Array(readFileSync(join(gameDir, "assets/bgm.wav"))));
   assert.deepEqual(bgm, { rate: 22050, sampleCount: 165375 });
-  for (const sound of ["flip.wav", "collect.wav", "hit.wav", "start.wav", "clear.wav", "gameover.wav"]) {
+  for (const sound of [
+    "select.wav",
+    "flip.wav",
+    "collect.wav",
+    "hit.wav",
+    "start.wav",
+    "clear.wav",
+    "gameover.wav",
+  ]) {
     const info = probeWav(new Uint8Array(readFileSync(join(gameDir, "assets", sound))));
     assert.ok(info && info.rate === 22050 && info.sampleCount > 0, `${sound} should be a valid WAV`);
   }
@@ -183,8 +240,8 @@ test("NEON FLUX source compiles, matches the committed dist, and ships rich play
 test("NEON FLUX decompile/recompile roundtrip is canonical and byte-identical", () => {
   const { compiled } = compileGame();
   const decompiled = decompileSb3(compiled.sb3, catalog);
-  assert.equal(decompiled.source.targets.length, 15);
-  assert.equal(decompiled.assets.size, 43);
+  assert.equal(decompiled.source.targets.length, 16);
+  assert.equal(decompiled.assets.size, 52);
 
   const tempDir = makeTempDir("neon-flux-rt-");
   try {
@@ -206,24 +263,37 @@ test("NEON FLUX decompile/recompile roundtrip is canonical and byte-identical", 
   }
 });
 
-test("NEON FLUX title, mouse start, gravity flip, particles, and green-flag reset", async () => {
+test("NEON FLUX title, mouse start through stage select, gravity flip, particles, and green-flag reset", async () => {
   const session = await loadGame();
   resetToTitle(session);
   assert.equal(gameVar(session, "state"), "title");
+  assert.equal(Number(gameVar(session, "stage")), 1);
   assert.equal(session.target("Screen").visible, true);
   assert.equal(session.target("Screen").currentCostume, 0);
   assert.equal(session.target("Player").visible, false);
   assert.equal(session.target("Score1").visible, false);
 
-  // Click to start (mouse input).
+  // Click title to open the stage select screen.
   session.mouseDown(0, 0);
   session.step();
   session.mouseUp(0, 0);
+  session.step(2);
+  assert.equal(gameVar(session, "state"), "select");
+  assert.equal(session.target("Screen").visible, true);
+  assert.equal(session.target("Screen").currentCostume, 1); // screen_select_1
+  assert.equal(session.target("Player").visible, false);
+  assert.equal(session.target("Score1").visible, false);
+
+  // Click the center card zone to launch the selected stage.
+  session.mouseDown(0, 0);
   session.step();
+  session.mouseUp(0, 0);
+  session.step(2);
   assert.equal(gameVar(session, "state"), "playing");
   assert.equal(session.target("Player").visible, true);
   assert.equal(session.target("Player").y, -90);
   assert.equal(session.target("Screen").visible, false);
+  assert.equal(session.target("Score1").visible, true);
 
   // Click to flip gravity; the player travels to the ceiling and emits sparks.
   session.mouseDown(120, 10);
@@ -240,22 +310,100 @@ test("NEON FLUX title, mouse start, gravity flip, particles, and green-flag rese
   session.vm.greenFlag();
   session.step(3);
   assert.equal(gameVar(session, "state"), "title");
-  assert.equal(gameVar(session, "score"), "0");
+  assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(Number(gameVar(session, "score")), 0);
   assert.equal(session.target("Player").visible, false);
   assert.equal(session.target("Player").x, -150);
   assert.equal(session.target("Player").y, -90);
   assert.equal(session.target("Screen").visible, true);
   assert.equal(session.target("Screen").currentCostume, 0);
   assert.equal(session.target("Score1").visible, false);
+  assert.equal(session.target("Stage").currentCostume, 0);
   assert.equal(clonesOf(session, "Hazard").length, 0);
   assert.equal(clonesOf(session, "Shard").length, 0);
 });
 
-test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating HUD", async () => {
+test("NEON FLUX stage select supports keyboard/mouse and configures each stage", async () => {
   const session = await loadGame();
   resetToTitle(session);
-  startByKeyboard(session);
+  enterSelect(session);
+  assert.equal(gameVar(session, "state"), "select");
+  assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(session.target("Screen").currentCostume, 1);
+  assert.equal(session.target("Stage").currentCostume, 0);
+
+  // Arrow keys cycle with wrap-around (left from 1 -> 3, right from 3 -> 1).
+  session.keyDown("left arrow");
+  session.step();
+  session.keyUp("left arrow");
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 3);
+  assert.equal(session.target("Screen").currentCostume, 3);
+  assert.equal(session.target("Stage").currentCostume, 2);
+
+  session.keyDown("right arrow");
+  session.step();
+  session.keyUp("right arrow");
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 1);
+
+  // A / D keys also change stages.
+  session.keyDown("d");
+  session.step();
+  session.keyUp("d");
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 2);
+  session.keyDown("a");
+  session.step();
+  session.keyUp("a");
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 1);
+
+  // Clicking the screen sides selects; clicking the center launches.
+  session.mouseDown(150, 0);
+  session.step();
+  session.mouseUp(150, 0);
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 2);
+  assert.equal(session.target("Screen").currentCostume, 2);
+  assert.equal(session.target("Stage").currentCostume, 1);
+
+  session.mouseDown(-150, 0);
+  session.step();
+  session.mouseUp(-150, 0);
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 1);
+
+  session.mouseDown(150, 0);
+  session.step();
+  session.mouseUp(150, 0);
+  session.step(2);
+  assert.equal(Number(gameVar(session, "stage")), 2);
+
+  launchSelectedStage(session);
   assert.equal(gameVar(session, "state"), "playing");
+  assert.equal(Number(gameVar(session, "stage")), 2);
+  assert.equal(Number(gameVar(session, "goal")), 40);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 4.7);
+  assert.equal(Number(gameVar(session, "maxSpeed")), 8.2);
+  assert.equal(Number(gameVar(session, "spawnBase")), 74);
+  assert.equal(Number(gameVar(session, "minInterval")), 48);
+  assert.equal(session.target("Stage").currentCostume, 1);
+  assert.equal(session.target("Screen").visible, false);
+  assert.equal(session.target("Player").visible, true);
+
+  resetToTitle(session);
+  assert.equal(gameVar(session, "state"), "title");
+  assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(Number(gameVar(session, "goal")), 32);
+  assert.equal(session.target("Stage").currentCostume, 0);
+});
+
+test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating HUD", async () => {
+  const session = await loadGame();
+  startStage1(session);
+  assert.equal(gameVar(session, "state"), "playing");
+  assert.equal(Number(gameVar(session, "goal")), 32);
 
   // Flip to the ceiling (keyboard) and wait for the intro shard line.
   session.keyDown("space");
@@ -282,14 +430,14 @@ test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating 
   assert.equal(session.target("Score1").currentCostume, 0);
   assert.equal(session.target("ComboMeter").currentCostume, 3); // combo_4
   assert.equal(session.target("LifeMeter").currentCostume, 3); // lives_3
+  // 3 / 32 cores across 24 pips lights pips 1 and 2.
   const litPips = clonesOf(session, "SyncPips").filter((pip) => pip.currentCostume === 1).length;
-  assert.equal(litPips, 3);
+  assert.equal(litPips, 2);
 });
 
 test("NEON FLUX hazard damage, game over screen, retry, and green-flag restart", async () => {
   const session = await loadGame();
-  resetToTitle(session);
-  startByKeyboard(session);
+  startStage1(session);
 
   // Stay on the floor and take the intro spike.
   for (let i = 0; i < 800 && Number(gameVar(session, "lives")) === 3; i++) {
@@ -309,17 +457,19 @@ test("NEON FLUX hazard damage, game over screen, retry, and green-flag restart",
 
   session.step(2);
   assert.equal(session.target("Screen").visible, true);
-  assert.equal(session.target("Screen").currentCostume, 2); // screen_gameover
+  assert.equal(session.target("Screen").currentCostume, 6); // screen_gameover
   assert.equal(session.target("Player").visible, false);
   assert.equal(session.target("LifeMeter").currentCostume, 0); // lives_0
   assert.equal(session.target("Score1").visible, true);
+  assert.equal(clonesOf(session, "Leaderboard").every((c) => c.visible), true);
 
-  // Space retries from the game over screen.
+  // Space retries the same stage from the game over screen.
   session.keyDown("space");
   session.step();
   session.keyUp("space");
   session.step(2);
   assert.equal(gameVar(session, "state"), "playing");
+  assert.equal(Number(gameVar(session, "stage")), 1);
   assert.equal(Number(gameVar(session, "score")), 0);
   assert.equal(Number(gameVar(session, "shards")), 0);
   assert.equal(Number(gameVar(session, "lives")), 3);
@@ -333,8 +483,8 @@ test("NEON FLUX hazard damage, game over screen, retry, and green-flag restart",
   session.vm.greenFlag();
   session.step(3);
   assert.equal(gameVar(session, "state"), "title");
-  assert.equal(gameVar(session, "score"), "0");
-  assert.equal(gameVar(session, "lives"), "3");
+  assert.equal(Number(gameVar(session, "score")), 0);
+  assert.equal(Number(gameVar(session, "lives")), 3);
   assert.equal(session.target("Screen").currentCostume, 0);
   assert.equal(session.target("Screen").visible, true);
   assert.equal(session.target("Player").visible, false);
@@ -368,7 +518,8 @@ function autopilotTick(session: HeadlessSession): void {
     targetSide = nearest.y < 0 ? 1 : -1;
   } else {
     const upcoming = shards.filter((s) => s.x > px - 20).sort((a, b) => a.x - b.x);
-    targetSide = upcoming.length > 0 ? (upcoming[0]!.y > 0 ? 1 : -1) : Number(localVar(session, "Player", "gdir"));
+    targetSide =
+      upcoming.length > 0 ? (upcoming[0]!.y > 0 ? 1 : -1) : Number(localVar(session, "Player", "gdir"));
   }
   const gdir = Number(localVar(session, "Player", "gdir"));
   const wantFlip = (targetSide > 0 && gdir < 0) || (targetSide < 0 && gdir > 0);
@@ -382,44 +533,126 @@ function autopilotTick(session: HeadlessSession): void {
   }
 }
 
-test("NEON FLUX can be cleared by keyboard play, celebrates with confetti, and retries", async () => {
-  const session = await loadGame();
-  resetToTitle(session);
-  startByKeyboard(session);
-
-  for (let i = 0; i < 1800 && gameVar(session, "state") === "playing"; i++) {
+function playUntilEnd(session: HeadlessSession, maxFrames: number): void {
+  for (let i = 0; i < maxFrames && gameVar(session, "state") === "playing"; i++) {
     autopilotTick(session);
   }
+  assert.notEqual(gameVar(session, "state"), "playing", "autopilot should finish the stage");
+}
+
+test("NEON FLUX stage progression, clear screens, confetti, and cloud top-3 leaderboard", async () => {
+  const session = await loadGame();
+  startStage1(session);
+
+  // --- Stage 1 ---
+  playUntilEnd(session, 1600);
   assert.equal(gameVar(session, "state"), "clear");
-  assert.equal(Number(gameVar(session, "shards")) >= 24, true);
-  assert.equal(Number(gameVar(session, "score")) >= 1000, true);
+  assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(Number(gameVar(session, "shards")) >= 32, true);
+  const score1 = Number(gameVar(session, "score"));
+  assert.equal(score1 >= 1000, true);
   assert.equal(Number(gameVar(session, "combo")), 8);
   assert.equal(Number(gameVar(session, "lives")), 3);
 
-  session.step(2);
+  session.step(3);
   assert.equal(session.target("Screen").visible, true);
-  assert.equal(session.target("Screen").currentCostume, 1); // screen_clear
+  assert.equal(session.target("Screen").currentCostume, 4); // screen_clear
   assert.equal(session.target("Player").visible, false);
   const pips = clonesOf(session, "SyncPips");
   assert.equal(pips.length, 24);
   assert.equal(pips.every((pip) => pip.currentCostume === 1), true);
-
-  // Confetti particle clones appear while the clear screen is shown.
-  for (let i = 0; i < 30 && clonesOf(session, "Screen").length === 0; i++) {
+  for (let i = 0; i < 20 && clonesOf(session, "Screen").length === 0; i++) {
     session.step();
   }
-  assert.equal(clonesOf(session, "Screen").length > 0, true);
+  assert.equal(clonesOf(session, "Screen").length > 0, true, "clear confetti should spawn");
+  const board1 = Number(gameVar(session, "cloudBoard"));
+  assert.deepEqual(decodeBoard(board1), { r1: score1, r2: 0, r3: 0 });
+  const lb = clonesOf(session, "Leaderboard");
+  assert.equal(lb.length, 12);
+  assert.equal(lb.every((c) => c.visible), true);
+  assert.deepEqual(leaderboardRowDigits(session, 0), digitsOf(score1));
+  assert.deepEqual(leaderboardRowDigits(session, 1), [0, 0, 0, 0]);
 
-  // Click retry from the clear screen.
-  session.mouseDown(0, 0);
+  // Clear -> Space advances to the stage select with Stage 2 highlighted.
+  session.keyDown("space");
   session.step();
-  session.mouseUp(0, 0);
+  session.keyUp("space");
   session.step(2);
+  assert.equal(gameVar(session, "state"), "select");
+  assert.equal(Number(gameVar(session, "stage")), 2);
+  assert.equal(session.target("Screen").currentCostume, 2); // screen_select_2
+  assert.equal(session.target("Stage").currentCostume, 1);
+  assert.equal(session.target("Player").visible, false);
+  assert.equal(session.target("Score1").visible, false);
+
+  // --- Stage 2 ---
+  launchSelectedStage(session);
   assert.equal(gameVar(session, "state"), "playing");
-  assert.equal(Number(gameVar(session, "score")), 0);
-  assert.equal(Number(gameVar(session, "shards")), 0);
-  assert.equal(Number(gameVar(session, "lives")), 3);
-  assert.equal(Number(gameVar(session, "combo")), 1);
-  assert.equal(session.target("Screen").visible, false);
-  assert.equal(session.target("Player").visible, true);
+  assert.equal(Number(gameVar(session, "goal")), 40);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 4.7);
+  assert.equal(session.target("Stage").currentCostume, 1);
+  playUntilEnd(session, 1800);
+  assert.equal(gameVar(session, "state"), "clear");
+  assert.equal(Number(gameVar(session, "stage")), 2);
+  assert.equal(Number(gameVar(session, "shards")) >= 40, true);
+  const score2 = Number(gameVar(session, "score"));
+  session.step(3);
+  assert.equal(session.target("Screen").currentCostume, 4); // still screen_clear (not final)
+  const board2 = Number(gameVar(session, "cloudBoard"));
+  const ranks2 = decodeBoard(board2);
+  assert.equal(ranks2.r1, Math.max(score1, score2));
+  assert.equal(ranks2.r1 >= ranks2.r2, true);
+  assert.equal(ranks2.r3, 0);
+  assert.equal(board2 > board1, true);
+
+  // --- Stage 3 (final) ---
+  session.keyDown("space");
+  session.step();
+  session.keyUp("space");
+  session.step(2);
+  assert.equal(gameVar(session, "state"), "select");
+  assert.equal(Number(gameVar(session, "stage")), 3);
+  assert.equal(session.target("Screen").currentCostume, 3); // screen_select_3
+  assert.equal(session.target("Stage").currentCostume, 2);
+
+  launchSelectedStage(session);
+  assert.equal(gameVar(session, "state"), "playing");
+  assert.equal(Number(gameVar(session, "goal")), 48);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 5.3);
+  assert.equal(session.target("Stage").currentCostume, 2);
+  playUntilEnd(session, 2200);
+  assert.equal(gameVar(session, "state"), "clear");
+  assert.equal(Number(gameVar(session, "stage")), 3);
+  assert.equal(Number(gameVar(session, "shards")) >= 48, true);
+  const score3 = Number(gameVar(session, "score"));
+  const best = Math.max(score1, score2, score3);
+
+  session.step(3);
+  assert.equal(session.target("Screen").visible, true);
+  assert.equal(session.target("Screen").currentCostume, 5); // screen_clear_final
+  const board3 = Number(gameVar(session, "cloudBoard"));
+  const ranks3 = decodeBoard(board3);
+  assert.equal(ranks3.r1, best);
+  assert.equal(ranks3.r1 >= ranks3.r2 && ranks3.r2 >= ranks3.r3, true);
+  assert.equal(ranks3.r2 > 0, true);
+  assert.deepEqual(leaderboardRowDigits(session, 0), digitsOf(best));
+
+  // After the final stage, Space returns to stage select with Stage 3 selected.
+  session.keyDown("space");
+  session.step();
+  session.keyUp("space");
+  session.step(2);
+  assert.equal(gameVar(session, "state"), "select");
+  assert.equal(Number(gameVar(session, "stage")), 3);
+  assert.equal(session.target("Screen").currentCostume, 3);
+  assert.equal(session.target("Stage").currentCostume, 2);
+
+  // Green flag returns to title; the cloud board is intentionally preserved.
+  session.vm.greenFlag();
+  session.step(3);
+  assert.equal(gameVar(session, "state"), "title");
+  assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(Number(gameVar(session, "cloudBoard")), board3);
+  assert.equal(session.target("Screen").currentCostume, 0);
+  assert.equal(session.target("Player").visible, false);
 });

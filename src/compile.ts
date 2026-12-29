@@ -49,7 +49,7 @@ export interface SerializedBlock {
 export interface SerializedTarget {
   isStage: boolean;
   name: string;
-  variables: Record<string, [string, unknown]>;
+  variables: Record<string, [string, unknown] | [string, unknown, true]>;
   lists: Record<string, [string, unknown[]]>;
   broadcasts: Record<string, string>;
   blocks: Record<string, SerializedBlock>;
@@ -101,13 +101,17 @@ export function compileProject(
     const serializer = new TargetSerializer(catalog, scope, targetScope);
     const blocks = serializer.serializeBlocks(target.blocks ?? []);
 
-    const variables: Record<string, [string, unknown]> = {};
+    const variables: Record<string, [string, unknown] | [string, unknown, true]> = {};
     const sortedVars = [...(target.variables ?? [])].sort((a, b) => compareStrings(a.name, b.name));
     for (const decl of sortedVars) {
       const symbol = target.isStage
         ? scope.globalVariables.get(decl.name)
         : targetScope.variables.get(decl.name);
-      if (symbol) variables[symbol.id] = [decl.name, decl.value];
+      if (symbol) {
+        variables[symbol.id] = decl.cloud
+          ? [decl.name, decl.value, true]
+          : [decl.name, decl.value];
+      }
     }
     const lists: Record<string, [string, unknown[]]> = {};
     const sortedLists = [...(target.lists ?? [])].sort((a, b) => compareStrings(a.name, b.name));

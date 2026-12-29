@@ -235,8 +235,10 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
   if (stageTarget && stageTarget.isStage === true) {
     const stage = stageTarget;
     const seenVars = new Map<string, number>();
+    let cloudCount = 0;
     for (let i = 0; i < (stage.variables ?? []).length; i++) {
-      const name = stage.variables![i]!.name;
+      const decl = stage.variables![i]!;
+      const name = decl.name;
       if (seenVars.has(name)) {
         diagnostics.push(
           error("E_DUPLICATE_VARIABLE", `変数名が重複しています: ${name}`, [
@@ -249,6 +251,27 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
         );
       }
       seenVars.set(name, i);
+      if (decl.cloud) {
+        cloudCount++;
+        if (typeof decl.value !== "number") {
+          diagnostics.push(
+            error(
+              "E_CLOUD_VALUE",
+              `クラウド変数の初期値は数値である必要があります: ${name}`,
+              ["targets", stageIndex, "variables", i, "value"],
+            ),
+          );
+        }
+        if (cloudCount > 10) {
+          diagnostics.push(
+            error(
+              "E_CLOUD_LIMIT",
+              `クラウド変数は最大10個までです: ${name}`,
+              ["targets", stageIndex, "variables", i, "cloud"],
+            ),
+          );
+        }
+      }
     }
     const seenLists = new Map<string, number>();
     for (let i = 0; i < (stage.lists ?? []).length; i++) {
@@ -334,7 +357,17 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
     if (!isStage) {
       const seenLocalVars = new Map<string, number>();
       for (let vi = 0; vi < (target.variables ?? []).length; vi++) {
-        const name = target.variables![vi]!.name;
+        const decl = target.variables![vi]!;
+        const name = decl.name;
+        if (decl.cloud) {
+          diagnostics.push(
+            error(
+              "E_CLOUD_VARIABLE_SCOPE",
+              `クラウド変数は Stage のグローバル変数としてのみ宣言できます: ${name}`,
+              [...targetPath, "variables", vi, "cloud"],
+            ),
+          );
+        }
         if (seenLocalVars.has(name)) {
           diagnostics.push(
             error("E_DUPLICATE_VARIABLE", `変数名が重複しています: ${name}`, [

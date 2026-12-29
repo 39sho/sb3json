@@ -273,15 +273,16 @@ test("decompiler reports unsupported or incomplete projects", () => {
     /コメントは v0 未対応/,
   );
 
-  const withCloud = JSON.parse(JSON.stringify(projectJson)) as SerializedProject;
-  (withCloud.targets[0] as unknown as { variables: Record<string, unknown[]> }).variables.v1 = [
-    "score",
-    0,
+  // Cloud variables are supported on the Stage; malformed ones still fail loudly.
+  const cloudOnSprite = JSON.parse(JSON.stringify(projectJson)) as SerializedProject;
+  (cloudOnSprite.targets[1] as unknown as { variables: Record<string, unknown[]> }).variables.v2 = [
+    "speed",
+    10,
     true,
   ];
   assert.throws(
-    () => decompileSb3(buildSb3(withCloud as unknown as Record<string, unknown>, new Map()), catalog),
-    /クラウド変数は v0 未対応/,
+    () => decompileSb3(buildSb3(cloudOnSprite as unknown as Record<string, unknown>, assetMap), catalog),
+    /スプライトのクラウド変数は未対応/,
   );
 
   // Top-level reporter (loose reporter block on the workspace)
@@ -330,5 +331,95 @@ test("decompiler reports unsupported or incomplete projects", () => {
         catalog,
       ),
     /スプライトの broadcasts は v0 未対応/,
+  );
+});
+
+test("stage cloud variables compile, roundtrip, validate, and run headlessly", async () => {
+  const base = (): Record<string, any> => ({
+    sb3json: 1,
+    targets: [
+      {
+        isStage: true,
+        name: "Stage",
+        variables: [{ name: "cloudScore", value: 100, cloud: true }],
+        costumes: [{ name: "backdrop1", file: "assets/backdrop.svg" }],
+        blocks: [
+          {
+            op: "event_whenflagclicked",
+            next: [
+              {
+                op: "data_changevariableby",
+                VARIABLE: { var: "cloudScore" },
+                VALUE: 5,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        isStage: false,
+        name: "Sprite1",
+        costumes: [{ name: "cat", file: "assets/cat.svg" }],
+      },
+    ],
+  });
+
+  const parsed = parseProjectSource(JSON.stringify(base()), catalog);
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.ok(parsed.project);
+  const compiled = compileProject(parsed.project, catalog, { baseDir: examplesDir });
+  assert.equal(hasErrors(compiled.diagnostics), false);
+  assert.ok(compiled.sb3);
+  assert.ok(compiled.projectJson);
+  assert.deepEqual(compiled.projectJson.targets[0]!.variables, {
+    v1: ["cloudScore", 100, true],
+  });
+  await validateWithScratchParser(compiled.sb3);
+
+  const decompiled = decompileSb3(compiled.sb3, catalog);
+  assert.deepEqual(decompiled.source.targets[0]!.variables, [
+    { name: "cloudScore", value: 100, cloud: true },
+  ]);
+  const tempDir = makeTempDir();
+  try {
+    writeAssetFiles(tempDir, decompiled.assets);
+    const reparsed = parseProjectSource(JSON.stringify(decompiled.source), catalog);
+    assert.deepEqual(reparsed.diagnostics, []);
+    assert.ok(reparsed.project);
+    const recompiled = compileProject(reparsed.project, catalog, { baseDir: tempDir });
+    assert.deepEqual(recompiled.projectJson, compiled.projectJson);
+    assert.deepEqual(recompiled.sb3, compiled.sb3);
+  } finally {
+    removeDir(tempDir);
+  }
+
+  const session = await loadHeadless(compiled.sb3);
+  const stage = session.target("Stage");
+  session.vm.greenFlag();
+  session.step(2);
+  const cloudVar = Object.values(stage.variables).find((v) => v.name === "cloudScore");
+  assert.equal(cloudVar?.value, 105);
+
+  // Semantic validation: stage-only, numeric initial value, max 10 variables.
+  const badValue = base();
+  badValue.targets[0].variables[0].value = "not-a-number";
+  assert.ok(
+    parseProjectSource(JSON.stringify(badValue), catalog).diagnostics.some((d) => d.code === "E_CLOUD_VALUE"),
+  );
+  const badScope = base();
+  badScope.targets[1].variables = [{ name: "localCloud", value: 0, cloud: true }];
+  assert.ok(
+    parseProjectSource(JSON.stringify(badScope), catalog).diagnostics.some(
+      (d) => d.code === "E_CLOUD_VARIABLE_SCOPE",
+    ),
+  );
+  const tooMany = base();
+  tooMany.targets[0].variables = Array.from({ length: 11 }, (_, i) => ({
+    name: `cloud${i}`,
+    value: i,
+    cloud: true,
+  }));
+  assert.ok(
+    parseProjectSource(JSON.stringify(tooMany), catalog).diagnostics.some((d) => d.code === "E_CLOUD_LIMIT"),
   );
 });

@@ -13,6 +13,30 @@
           "value": "title"
         },
         {
+          "name": "stage",
+          "value": 1
+        },
+        {
+          "name": "dirLock",
+          "value": 0
+        },
+        {
+          "name": "baseSpeed",
+          "value": 4.1
+        },
+        {
+          "name": "maxSpeed",
+          "value": 7.5
+        },
+        {
+          "name": "spawnBase",
+          "value": 82
+        },
+        {
+          "name": "minInterval",
+          "value": 54
+        },
+        {
           "name": "score",
           "value": 0
         },
@@ -34,7 +58,7 @@
         },
         {
           "name": "goal",
-          "value": 24
+          "value": 32
         },
         {
           "name": "speed",
@@ -111,18 +135,36 @@
         {
           "name": "clearFxTimer",
           "value": 0
+        },
+        {
+          "name": "cloudBoard",
+          "value": 1000000000000,
+          "cloud": true
         }
       ],
       "broadcasts": [
         "clearField",
         "spawnHazards",
         "spawnShards",
-        "startRun"
+        "startRun",
+        "submitScore"
       ],
       "costumes": [
         {
-          "name": "backdrop_grid",
+          "name": "backdrop_1",
           "file": "assets/backdrop_grid.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "backdrop_2",
+          "file": "assets/backdrop_grid_2.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "backdrop_3",
+          "file": "assets/backdrop_grid_3.svg",
           "rotationCenterX": 240,
           "rotationCenterY": 180
         }
@@ -135,6 +177,10 @@
         {
           "name": "start",
           "file": "assets/start.wav"
+        },
+        {
+          "name": "select",
+          "file": "assets/select.wav"
         },
         {
           "name": "clear",
@@ -155,6 +201,48 @@
                 "var": "state"
               },
               "VALUE": "title"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "stage"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "dirLock"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "baseSpeed"
+              },
+              "VALUE": 4.1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "maxSpeed"
+              },
+              "VALUE": 7.5
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnBase"
+              },
+              "VALUE": 82
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "minInterval"
+              },
+              "VALUE": 54
             },
             {
               "op": "data_setvariableto",
@@ -196,7 +284,7 @@
               "VARIABLE": {
                 "var": "goal"
               },
-              "VALUE": 24
+              "VALUE": 32
             },
             {
               "op": "data_setvariableto",
@@ -330,6 +418,10 @@
                 "var": "clearFxTimer"
               },
               "VALUE": 0
+            },
+            {
+              "op": "looks_switchbackdropto",
+              "BACKDROP": "backdrop_1"
             }
           ]
         },
@@ -386,20 +478,70 @@
                 {
                   "op": "control_if",
                   "CONDITION": {
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_or",
+                        "OPERAND1": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "left arrow"
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "right arrow"
+                          }
+                        },
+                        "OPERAND2": {
+                          "op": "sensing_keypressed",
+                          "KEY_OPTION": "a"
+                        }
+                      },
+                      "OPERAND2": {
+                        "op": "sensing_keypressed",
+                        "KEY_OPTION": "d"
+                      }
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "dirLock"
+                      },
+                      "VALUE": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
                     "op": "operator_or",
                     "OPERAND1": {
-                      "op": "operator_equals",
+                      "op": "operator_or",
                       "OPERAND1": {
-                        "var": "state"
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
                       },
-                      "OPERAND2": "playing"
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "title"
+                      }
                     },
                     "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "select"
                     }
                   },
                   "SUBSTACK": [
@@ -436,7 +578,7 @@
                   ]
                 },
                 {
-                  "op": "control_if_else",
+                  "op": "control_if",
                   "CONDITION": {
                     "op": "operator_equals",
                     "OPERAND1": {
@@ -497,246 +639,153 @@
                           "VALUE": 1
                         },
                         {
-                          "op": "procedures_call",
-                          "PROCCODE": "beginRun"
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "dirLock"
+                          },
+                          "VALUE": 0
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "state"
+                          },
+                          "VALUE": "select"
+                        },
+                        {
+                          "op": "sound_play",
+                          "SOUND_MENU": "select"
                         }
                       ]
                     }
-                  ],
-                  "SUBSTACK2": [
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "select"
+                  },
+                  "SUBSTACK": [
                     {
                       "op": "control_if",
                       "CONDITION": {
                         "op": "operator_equals",
                         "OPERAND1": {
-                          "var": "state"
+                          "var": "stage"
                         },
-                        "OPERAND2": "playing"
+                        "OPERAND2": 1
                       },
                       "SUBSTACK": [
                         {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_gt",
+                          "op": "looks_switchbackdropto",
+                          "BACKDROP": "backdrop_1"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "looks_switchbackdropto",
+                          "BACKDROP": "backdrop_2"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 3
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "looks_switchbackdropto",
+                          "BACKDROP": "backdrop_3"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "OPERAND1": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "operator_or",
                             "OPERAND1": {
-                              "var": "invuln"
-                            },
-                            "OPERAND2": 0
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_changevariableby",
-                              "VARIABLE": {
-                                "var": "invuln"
+                              "op": "operator_or",
+                              "OPERAND1": {
+                                "op": "sensing_keypressed",
+                                "KEY_OPTION": "left arrow"
                               },
-                              "VALUE": -1
-                            }
-                          ]
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_gt",
-                            "OPERAND1": {
-                              "var": "comboTimer"
-                            },
-                            "OPERAND2": 0
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_changevariableby",
-                              "VARIABLE": {
-                                "var": "comboTimer"
-                              },
-                              "VALUE": -1
-                            },
-                            {
-                              "op": "control_if",
-                              "CONDITION": {
-                                "op": "operator_lt",
-                                "OPERAND1": {
-                                  "var": "comboTimer"
-                                },
-                                "OPERAND2": 1
-                              },
-                              "SUBSTACK": [
-                                {
-                                  "op": "data_setvariableto",
-                                  "VARIABLE": {
-                                    "var": "combo"
-                                  },
-                                  "VALUE": 1
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "op": "data_setvariableto",
-                          "VARIABLE": {
-                            "var": "speed"
-                          },
-                          "VALUE": {
-                            "op": "operator_add",
-                            "NUM1": 4.1,
-                            "NUM2": {
-                              "op": "operator_multiply",
-                              "NUM1": {
-                                "var": "shards"
-                              },
-                              "NUM2": 0.13
-                            }
-                          }
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_gt",
-                            "OPERAND1": {
-                              "var": "speed"
-                            },
-                            "OPERAND2": 7.5
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_setvariableto",
-                              "VARIABLE": {
-                                "var": "speed"
-                              },
-                              "VALUE": 7.5
-                            }
-                          ]
-                        },
-                        {
-                          "op": "data_setvariableto",
-                          "VARIABLE": {
-                            "var": "spawnInterval"
-                          },
-                          "VALUE": {
-                            "op": "operator_subtract",
-                            "NUM1": 82,
-                            "NUM2": {
-                              "var": "shards"
-                            }
-                          }
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_lt",
-                            "OPERAND1": {
-                              "var": "spawnInterval"
-                            },
-                            "OPERAND2": 52
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_setvariableto",
-                              "VARIABLE": {
-                                "var": "spawnInterval"
-                              },
-                              "VALUE": 52
-                            }
-                          ]
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_gt",
-                            "OPERAND1": {
-                              "var": "combo"
-                            },
-                            "OPERAND2": 8
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_setvariableto",
-                              "VARIABLE": {
-                                "var": "combo"
-                              },
-                              "VALUE": 8
-                            }
-                          ]
-                        },
-                        {
-                          "op": "data_changevariableby",
-                          "VARIABLE": {
-                            "var": "spawnTimer"
-                          },
-                          "VALUE": -1
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_lt",
-                            "OPERAND1": {
-                              "var": "spawnTimer"
-                            },
-                            "OPERAND2": 1
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "data_setvariableto",
-                              "VARIABLE": {
-                                "var": "spawnTimer"
-                              },
-                              "VALUE": {
-                                "var": "spawnInterval"
-                              }
-                            },
-                            {
-                              "op": "procedures_call",
-                              "PROCCODE": "spawnNext"
-                            }
-                          ]
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_lt",
-                            "OPERAND1": {
-                              "var": "lives"
-                            },
-                            "OPERAND2": 1
-                          },
-                          "SUBSTACK": [
-                            {
-                              "op": "procedures_call",
-                              "PROCCODE": "finishOver"
-                            }
-                          ]
-                        },
-                        {
-                          "op": "control_if",
-                          "CONDITION": {
-                            "op": "operator_and",
-                            "OPERAND1": {
-                              "op": "operator_not",
-                              "OPERAND": {
-                                "op": "operator_lt",
-                                "OPERAND1": {
-                                  "var": "lives"
-                                },
-                                "OPERAND2": 1
+                              "OPERAND2": {
+                                "op": "sensing_keypressed",
+                                "KEY_OPTION": "right arrow"
                               }
                             },
                             "OPERAND2": {
-                              "op": "operator_not",
-                              "OPERAND": {
-                                "op": "operator_lt",
-                                "OPERAND1": {
-                                  "var": "shards"
-                                },
-                                "OPERAND2": {
-                                  "var": "goal"
-                                }
-                              }
+                              "op": "sensing_keypressed",
+                              "KEY_OPTION": "a"
+                            }
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "d"
+                          }
+                        },
+                        "OPERAND2": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "dirLock"
+                          },
+                          "OPERAND2": 0
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "dirLock"
+                          },
+                          "VALUE": 1
+                        },
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_or",
+                            "OPERAND1": {
+                              "op": "sensing_keypressed",
+                              "KEY_OPTION": "left arrow"
+                            },
+                            "OPERAND2": {
+                              "op": "sensing_keypressed",
+                              "KEY_OPTION": "a"
                             }
                           },
                           "SUBSTACK": [
                             {
                               "op": "procedures_call",
-                              "PROCCODE": "finishClear"
+                              "PROCCODE": "prevStage"
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "procedures_call",
+                              "PROCCODE": "nextStage"
                             }
                           ]
                         }
@@ -745,44 +794,17 @@
                     {
                       "op": "control_if",
                       "CONDITION": {
-                        "op": "operator_or",
+                        "op": "operator_equals",
                         "OPERAND1": {
-                          "op": "operator_equals",
-                          "OPERAND1": {
-                            "var": "state"
-                          },
-                          "OPERAND2": "clear"
+                          "var": "inputLock"
                         },
-                        "OPERAND2": {
-                          "op": "operator_equals",
-                          "OPERAND1": {
-                            "var": "state"
-                          },
-                          "OPERAND2": "gameover"
-                        }
+                        "OPERAND2": 0
                       },
                       "SUBSTACK": [
                         {
-                          "op": "control_if",
+                          "op": "control_if_else",
                           "CONDITION": {
-                            "op": "operator_and",
-                            "OPERAND1": {
-                              "op": "operator_equals",
-                              "OPERAND1": {
-                                "var": "inputLock"
-                              },
-                              "OPERAND2": 0
-                            },
-                            "OPERAND2": {
-                              "op": "operator_or",
-                              "OPERAND1": {
-                                "op": "sensing_keypressed",
-                                "KEY_OPTION": "space"
-                              },
-                              "OPERAND2": {
-                                "op": "sensing_mousedown"
-                              }
-                            }
+                            "op": "sensing_mousedown"
                           },
                           "SUBSTACK": [
                             {
@@ -793,16 +815,536 @@
                               "VALUE": 1
                             },
                             {
-                              "op": "procedures_call",
-                              "PROCCODE": "beginRun"
+                              "op": "control_if_else",
+                              "CONDITION": {
+                                "op": "operator_lt",
+                                "OPERAND1": {
+                                  "op": "sensing_mousex"
+                                },
+                                "OPERAND2": -95
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "procedures_call",
+                                  "PROCCODE": "prevStage"
+                                }
+                              ],
+                              "SUBSTACK2": [
+                                {
+                                  "op": "control_if_else",
+                                  "CONDITION": {
+                                    "op": "operator_gt",
+                                    "OPERAND1": {
+                                      "op": "sensing_mousex"
+                                    },
+                                    "OPERAND2": 95
+                                  },
+                                  "SUBSTACK": [
+                                    {
+                                      "op": "procedures_call",
+                                      "PROCCODE": "nextStage"
+                                    }
+                                  ],
+                                  "SUBSTACK2": [
+                                    {
+                                      "op": "procedures_call",
+                                      "PROCCODE": "beginRun"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "control_if",
+                              "CONDITION": {
+                                "op": "sensing_keypressed",
+                                "KEY_OPTION": "space"
+                              },
+                              "SUBSTACK": [
+                                {
+                                  "op": "data_setvariableto",
+                                  "VARIABLE": {
+                                    "var": "inputLock"
+                                  },
+                                  "VALUE": 1
+                                },
+                                {
+                                  "op": "procedures_call",
+                                  "PROCCODE": "beginRun"
+                                }
+                              ]
                             }
                           ]
                         }
                       ]
                     }
                   ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "playing"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "invuln"
+                        },
+                        "OPERAND2": 0
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "invuln"
+                          },
+                          "VALUE": -1
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "comboTimer"
+                        },
+                        "OPERAND2": 0
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "comboTimer"
+                          },
+                          "VALUE": -1
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "comboTimer"
+                            },
+                            "OPERAND2": 1
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "combo"
+                              },
+                              "VALUE": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "speed"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "var": "baseSpeed"
+                        },
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "var": "shards"
+                          },
+                          "NUM2": 0.11
+                        }
+                      }
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "speed"
+                        },
+                        "OPERAND2": {
+                          "var": "maxSpeed"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "speed"
+                          },
+                          "VALUE": {
+                            "var": "maxSpeed"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnInterval"
+                      },
+                      "VALUE": {
+                        "op": "operator_subtract",
+                        "NUM1": {
+                          "var": "spawnBase"
+                        },
+                        "NUM2": {
+                          "op": "operator_multiply",
+                          "NUM1": {
+                            "var": "shards"
+                          },
+                          "NUM2": 0.8
+                        }
+                      }
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "spawnInterval"
+                        },
+                        "OPERAND2": {
+                          "var": "minInterval"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "spawnInterval"
+                          },
+                          "VALUE": {
+                            "var": "minInterval"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "combo"
+                        },
+                        "OPERAND2": 8
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "combo"
+                          },
+                          "VALUE": 8
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "spawnTimer"
+                      },
+                      "VALUE": -1
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "spawnTimer"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "spawnTimer"
+                          },
+                          "VALUE": {
+                            "var": "spawnInterval"
+                          }
+                        },
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "spawnNext"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "lives"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "finishOver"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "OPERAND1": {
+                          "op": "operator_not",
+                          "OPERAND": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "lives"
+                            },
+                            "OPERAND2": 1
+                          }
+                        },
+                        "OPERAND2": {
+                          "op": "operator_not",
+                          "OPERAND": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "shards"
+                            },
+                            "OPERAND2": {
+                              "var": "goal"
+                            }
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "finishClear"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "clear"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "OPERAND1": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "inputLock"
+                          },
+                          "OPERAND2": 0
+                        },
+                        "OPERAND2": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "space"
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_mousedown"
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "inputLock"
+                          },
+                          "VALUE": 1
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "dirLock"
+                          },
+                          "VALUE": 0
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "bgmTimer"
+                          },
+                          "VALUE": 0
+                        },
+                        {
+                          "op": "control_if",
+                          "CONDITION": {
+                            "op": "operator_lt",
+                            "OPERAND1": {
+                              "var": "stage"
+                            },
+                            "OPERAND2": 3
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_changevariableby",
+                              "VARIABLE": {
+                                "var": "stage"
+                              },
+                              "VALUE": 1
+                            }
+                          ]
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "state"
+                          },
+                          "VALUE": "select"
+                        },
+                        {
+                          "op": "sound_play",
+                          "SOUND_MENU": "select"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
+                    "OPERAND2": "gameover"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "OPERAND1": {
+                          "op": "operator_equals",
+                          "OPERAND1": {
+                            "var": "inputLock"
+                          },
+                          "OPERAND2": 0
+                        },
+                        "OPERAND2": {
+                          "op": "operator_or",
+                          "OPERAND1": {
+                            "op": "sensing_keypressed",
+                            "KEY_OPTION": "space"
+                          },
+                          "OPERAND2": {
+                            "op": "sensing_mousedown"
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "inputLock"
+                          },
+                          "VALUE": 1
+                        },
+                        {
+                          "op": "procedures_call",
+                          "PROCCODE": "beginRun"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "prevStage",
+          "next": [
+            {
+              "op": "data_changevariableby",
+              "VARIABLE": {
+                "var": "stage"
+              },
+              "VALUE": -1
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_lt",
+                "OPERAND1": {
+                  "var": "stage"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "stage"
+                  },
+                  "VALUE": 3
+                }
+              ]
+            },
+            {
+              "op": "sound_play",
+              "SOUND_MENU": "select"
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "nextStage",
+          "next": [
+            {
+              "op": "data_changevariableby",
+              "VARIABLE": {
+                "var": "stage"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_gt",
+                "OPERAND1": {
+                  "var": "stage"
+                },
+                "OPERAND2": 3
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "stage"
+                  },
+                  "VALUE": 1
+                }
+              ]
+            },
+            {
+              "op": "sound_play",
+              "SOUND_MENU": "select"
             }
           ]
         },
@@ -855,16 +1397,161 @@
             {
               "op": "data_setvariableto",
               "VARIABLE": {
-                "var": "speed"
+                "var": "goal"
+              },
+              "VALUE": 32
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "baseSpeed"
               },
               "VALUE": 4.1
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
-                "var": "spawnInterval"
+                "var": "maxSpeed"
+              },
+              "VALUE": 7.5
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnBase"
               },
               "VALUE": 82
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "minInterval"
+              },
+              "VALUE": 54
+            },
+            {
+              "op": "looks_switchbackdropto",
+              "BACKDROP": "backdrop_1"
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "stage"
+                },
+                "OPERAND2": 2
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "goal"
+                  },
+                  "VALUE": 40
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "baseSpeed"
+                  },
+                  "VALUE": 4.7
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "maxSpeed"
+                  },
+                  "VALUE": 8.2
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnBase"
+                  },
+                  "VALUE": 74
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "minInterval"
+                  },
+                  "VALUE": 48
+                },
+                {
+                  "op": "looks_switchbackdropto",
+                  "BACKDROP": "backdrop_2"
+                }
+              ]
+            },
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "stage"
+                },
+                "OPERAND2": 3
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "goal"
+                  },
+                  "VALUE": 48
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "baseSpeed"
+                  },
+                  "VALUE": 5.3
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "maxSpeed"
+                  },
+                  "VALUE": 8.8
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnBase"
+                  },
+                  "VALUE": 68
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "minInterval"
+                  },
+                  "VALUE": 44
+                },
+                {
+                  "op": "looks_switchbackdropto",
+                  "BACKDROP": "backdrop_3"
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "speed"
+              },
+              "VALUE": {
+                "var": "baseSpeed"
+              }
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnInterval"
+              },
+              "VALUE": {
+                "var": "spawnBase"
+              }
             },
             {
               "op": "data_setvariableto",
@@ -971,6 +1658,12 @@
             {
               "op": "sound_play",
               "SOUND_MENU": "clear"
+            },
+            {
+              "op": "event_broadcast",
+              "BROADCAST_INPUT": {
+                "broadcast": "submitScore"
+              }
             }
           ]
         },
@@ -1012,6 +1705,12 @@
             {
               "op": "sound_play",
               "SOUND_MENU": "gameover"
+            },
+            {
+              "op": "event_broadcast",
+              "BROADCAST_INPUT": {
+                "broadcast": "submitScore"
+              }
             }
           ]
         },
@@ -1299,6 +1998,25 @@
                       "VALUE": 0
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1345,6 +2063,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -1407,6 +2144,25 @@
                       "VALUE": 1
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1453,6 +2209,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -1515,6 +2290,25 @@
                       "VALUE": 0
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1561,6 +2355,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -1623,6 +2436,25 @@
                       "VALUE": 1
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1669,6 +2501,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -1731,6 +2582,25 @@
                       "VALUE": 0
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1777,6 +2647,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -1839,6 +2728,25 @@
                       "VALUE": 1
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -1885,6 +2793,25 @@
                         "var": "spawnCeil"
                       },
                       "VALUE": 0
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -2146,12 +3073,12 @@
             },
             {
               "op": "pen_setPenSizeTo",
-              "SIZE": 4
+              "SIZE": 3
             },
             {
               "op": "pen_setPenColorParamTo",
               "COLOR_PARAM": "transparency",
-              "VALUE": 12
+              "VALUE": 28
             },
             {
               "op": "pen_penDown"
@@ -2243,6 +3170,9 @@
                                 "var": "flipLock"
                               },
                               "VALUE": 1
+                            },
+                            {
+                              "op": "pen_clear"
                             },
                             {
                               "op": "data_setvariableto",
@@ -2442,13 +3372,13 @@
                       "COLOR_PARAM": "color",
                       "VALUE": {
                         "op": "operator_add",
-                        "NUM1": 2.2,
+                        "NUM1": 1.8,
                         "NUM2": {
                           "op": "operator_multiply",
                           "NUM1": {
                             "var": "combo"
                           },
-                          "NUM2": 0.25
+                          "NUM2": 0.2
                         }
                       }
                     },
@@ -2456,13 +3386,13 @@
                       "op": "pen_setPenSizeTo",
                       "SIZE": {
                         "op": "operator_add",
-                        "NUM1": 4,
+                        "NUM1": 2.5,
                         "NUM2": {
                           "op": "operator_multiply",
                           "NUM1": {
                             "var": "combo"
                           },
-                          "NUM2": 0.35
+                          "NUM2": 0.25
                         }
                       }
                     },
@@ -4063,8 +4993,20 @@
       ],
       "costumes": [
         {
-          "name": "grid_tile",
+          "name": "grid_1",
           "file": "assets/grid_tile.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 110
+        },
+        {
+          "name": "grid_2",
+          "file": "assets/grid_tile_2.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 110
+        },
+        {
+          "name": "grid_3",
+          "file": "assets/grid_tile_3.svg",
           "rotationCenterX": 240,
           "rotationCenterY": 110
         }
@@ -4119,6 +5061,12 @@
             {
               "op": "control_forever",
               "SUBSTACK": [
+                {
+                  "op": "looks_switchcostumeto",
+                  "COSTUME": {
+                    "var": "stage"
+                  }
+                },
                 {
                   "op": "control_if_else",
                   "CONDITION": {
@@ -4220,8 +5168,32 @@
           "rotationCenterY": 180
         },
         {
+          "name": "screen_select_1",
+          "file": "assets/screen_select_1.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "screen_select_2",
+          "file": "assets/screen_select_2.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "screen_select_3",
+          "file": "assets/screen_select_3.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
           "name": "screen_clear",
           "file": "assets/screen_clear.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        },
+        {
+          "name": "screen_clear_final",
+          "file": "assets/screen_clear_final.svg",
           "rotationCenterX": 240,
           "rotationCenterY": 180
         },
@@ -4310,12 +5282,89 @@
                     "OPERAND1": {
                       "var": "state"
                     },
+                    "OPERAND2": "select"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "looks_switchcostumeto",
+                          "COSTUME": "screen_select_1"
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_equals",
+                            "OPERAND1": {
+                              "var": "stage"
+                            },
+                            "OPERAND2": 2
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "looks_switchcostumeto",
+                              "COSTUME": "screen_select_2"
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "looks_switchcostumeto",
+                              "COSTUME": "screen_select_3"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "looks_show"
+                    },
+                    {
+                      "op": "looks_gotofrontback",
+                      "FRONT_BACK": "front"
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "state"
+                    },
                     "OPERAND2": "clear"
                   },
                   "SUBSTACK": [
                     {
-                      "op": "looks_switchcostumeto",
-                      "COSTUME": "screen_clear"
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_lt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 3
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "looks_switchcostumeto",
+                          "COSTUME": "screen_clear"
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "looks_switchcostumeto",
+                          "COSTUME": "screen_clear_final"
+                        }
+                      ]
                     },
                     {
                       "op": "looks_show"
@@ -4645,6 +5694,686 @@
     },
     {
       "isStage": false,
+      "name": "Leaderboard",
+      "layerOrder": 15,
+      "x": 0,
+      "y": 0,
+      "visible": false,
+      "rotationStyle": "don't rotate",
+      "variables": [
+        {
+          "name": "isClone",
+          "value": 0
+        },
+        {
+          "name": "idx",
+          "value": 0
+        },
+        {
+          "name": "row",
+          "value": 0
+        },
+        {
+          "name": "col",
+          "value": 0
+        },
+        {
+          "name": "v",
+          "value": 0
+        },
+        {
+          "name": "place",
+          "value": 1
+        },
+        {
+          "name": "d",
+          "value": 0
+        },
+        {
+          "name": "board",
+          "value": 1000000000000
+        },
+        {
+          "name": "r1",
+          "value": 0
+        },
+        {
+          "name": "r2",
+          "value": 0
+        },
+        {
+          "name": "r3",
+          "value": 0
+        },
+        {
+          "name": "s",
+          "value": 0
+        }
+      ],
+      "costumes": [
+        {
+          "name": "0",
+          "file": "assets/digit_0.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "1",
+          "file": "assets/digit_1.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "2",
+          "file": "assets/digit_2.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "3",
+          "file": "assets/digit_3.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "4",
+          "file": "assets/digit_4.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "5",
+          "file": "assets/digit_5.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "6",
+          "file": "assets/digit_6.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "7",
+          "file": "assets/digit_7.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "8",
+          "file": "assets/digit_8.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        },
+        {
+          "name": "9",
+          "file": "assets/digit_9.svg",
+          "rotationCenterX": 13,
+          "rotationCenterY": 18
+        }
+      ],
+      "blocks": [
+        {
+          "op": "event_whenflagclicked",
+          "next": [
+            {
+              "op": "looks_hide"
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "procedures_call",
+              "PROCCODE": "makeBoard"
+            },
+            {
+              "op": "looks_hide"
+            }
+          ]
+        },
+        {
+          "op": "event_whenbroadcastreceived",
+          "BROADCAST_OPTION": {
+            "broadcast": "submitScore"
+          },
+          "next": [
+            {
+              "op": "control_if",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "isClone"
+                },
+                "OPERAND2": 0
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "s"
+                  },
+                  "VALUE": {
+                    "var": "score"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "board"
+                  },
+                  "VALUE": {
+                    "var": "cloudBoard"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "r1"
+                  },
+                  "VALUE": {
+                    "op": "operator_mathop",
+                    "NUM": {
+                      "op": "operator_mod",
+                      "NUM1": {
+                        "op": "operator_divide",
+                        "NUM1": {
+                          "var": "board"
+                        },
+                        "NUM2": 100000000
+                      },
+                      "NUM2": 10000
+                    },
+                    "OPERATOR": "floor"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "r2"
+                  },
+                  "VALUE": {
+                    "op": "operator_mathop",
+                    "NUM": {
+                      "op": "operator_mod",
+                      "NUM1": {
+                        "op": "operator_divide",
+                        "NUM1": {
+                          "var": "board"
+                        },
+                        "NUM2": 10000
+                      },
+                      "NUM2": 10000
+                    },
+                    "OPERATOR": "floor"
+                  }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "r3"
+                  },
+                  "VALUE": {
+                    "op": "operator_mod",
+                    "NUM1": {
+                      "var": "board"
+                    },
+                    "NUM2": 10000
+                  }
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_and",
+                    "OPERAND1": {
+                      "op": "operator_gt",
+                      "OPERAND1": {
+                        "var": "s"
+                      },
+                      "OPERAND2": {
+                        "var": "r3"
+                      }
+                    },
+                    "OPERAND2": {
+                      "op": "operator_lt",
+                      "OPERAND1": {
+                        "var": "s"
+                      },
+                      "OPERAND2": 10000
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if_else",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "s"
+                        },
+                        "OPERAND2": {
+                          "var": "r1"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "r3"
+                          },
+                          "VALUE": {
+                            "var": "r2"
+                          }
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "r2"
+                          },
+                          "VALUE": {
+                            "var": "r1"
+                          }
+                        },
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "r1"
+                          },
+                          "VALUE": {
+                            "var": "s"
+                          }
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_if_else",
+                          "CONDITION": {
+                            "op": "operator_gt",
+                            "OPERAND1": {
+                              "var": "s"
+                            },
+                            "OPERAND2": {
+                              "var": "r2"
+                            }
+                          },
+                          "SUBSTACK": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "r3"
+                              },
+                              "VALUE": {
+                                "var": "r2"
+                              }
+                            },
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "r2"
+                              },
+                              "VALUE": {
+                                "var": "s"
+                              }
+                            }
+                          ],
+                          "SUBSTACK2": [
+                            {
+                              "op": "data_setvariableto",
+                              "VARIABLE": {
+                                "var": "r3"
+                              },
+                              "VALUE": {
+                                "var": "s"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "cloudBoard"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": 1000000000000,
+                        "NUM2": {
+                          "op": "operator_add",
+                          "NUM1": {
+                            "op": "operator_multiply",
+                            "NUM1": {
+                              "var": "r1"
+                            },
+                            "NUM2": 100000000
+                          },
+                          "NUM2": {
+                            "op": "operator_add",
+                            "NUM1": {
+                              "op": "operator_multiply",
+                              "NUM1": {
+                                "var": "r2"
+                              },
+                              "NUM2": 10000
+                            },
+                            "NUM2": {
+                              "var": "r3"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "control_start_as_clone",
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "isClone"
+              },
+              "VALUE": 1
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "row"
+              },
+              "VALUE": {
+                "op": "operator_mathop",
+                "NUM": {
+                  "op": "operator_divide",
+                  "NUM1": {
+                    "var": "idx"
+                  },
+                  "NUM2": 4
+                },
+                "OPERATOR": "floor"
+              }
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "col"
+              },
+              "VALUE": {
+                "op": "operator_mod",
+                "NUM1": {
+                  "var": "idx"
+                },
+                "NUM2": 4
+              }
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "place"
+              },
+              "VALUE": {
+                "op": "operator_mathop",
+                "NUM": {
+                  "var": "col"
+                },
+                "OPERATOR": "10 ^"
+              }
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "place"
+              },
+              "VALUE": {
+                "op": "operator_mathop",
+                "NUM": {
+                  "op": "operator_divide",
+                  "NUM1": 1000,
+                  "NUM2": {
+                    "var": "place"
+                  }
+                },
+                "OPERATOR": "floor"
+              }
+            },
+            {
+              "op": "motion_gotoxy",
+              "X": {
+                "op": "operator_multiply",
+                "NUM1": {
+                  "var": "col"
+                },
+                "NUM2": 18
+              },
+              "Y": {
+                "op": "operator_subtract",
+                "NUM1": -1,
+                "NUM2": {
+                  "op": "operator_multiply",
+                  "NUM1": {
+                    "var": "row"
+                  },
+                  "NUM2": 22
+                }
+              }
+            },
+            {
+              "op": "looks_setsizeto",
+              "SIZE": 60
+            },
+            {
+              "op": "looks_seteffectto",
+              "EFFECT": "GHOST",
+              "VALUE": 0
+            },
+            {
+              "op": "control_forever",
+              "SUBSTACK": [
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "clear"
+                    },
+                    "OPERAND2": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "state"
+                      },
+                      "OPERAND2": "gameover"
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "row"
+                        },
+                        "OPERAND2": 0
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "v"
+                          },
+                          "VALUE": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_mod",
+                              "NUM1": {
+                                "op": "operator_divide",
+                                "NUM1": {
+                                  "var": "cloudBoard"
+                                },
+                                "NUM2": 100000000
+                              },
+                              "NUM2": 10000
+                            },
+                            "OPERATOR": "floor"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "row"
+                        },
+                        "OPERAND2": 1
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "v"
+                          },
+                          "VALUE": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_mod",
+                              "NUM1": {
+                                "op": "operator_divide",
+                                "NUM1": {
+                                  "var": "cloudBoard"
+                                },
+                                "NUM2": 10000
+                              },
+                              "NUM2": 10000
+                            },
+                            "OPERATOR": "floor"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "row"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_setvariableto",
+                          "VARIABLE": {
+                            "var": "v"
+                          },
+                          "VALUE": {
+                            "op": "operator_mod",
+                            "NUM1": {
+                              "var": "cloudBoard"
+                            },
+                            "NUM2": 10000
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "d"
+                      },
+                      "VALUE": {
+                        "op": "operator_add",
+                        "NUM1": {
+                          "op": "operator_mod",
+                          "NUM1": {
+                            "op": "operator_mathop",
+                            "NUM": {
+                              "op": "operator_divide",
+                              "NUM1": {
+                                "var": "v"
+                              },
+                              "NUM2": {
+                                "var": "place"
+                              }
+                            },
+                            "OPERATOR": "floor"
+                          },
+                          "NUM2": 10
+                        },
+                        "NUM2": 1
+                      }
+                    },
+                    {
+                      "op": "looks_switchcostumeto",
+                      "COSTUME": {
+                        "var": "d"
+                      }
+                    },
+                    {
+                      "op": "looks_show"
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "looks_hide"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "procedures_definition",
+          "PROCCODE": "makeBoard",
+          "WARP": true,
+          "next": [
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "idx"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "control_repeat",
+              "TIMES": 12,
+              "SUBSTACK": [
+                {
+                  "op": "control_create_clone_of",
+                  "CLONE_OPTION": "_myself_"
+                },
+                {
+                  "op": "data_changevariableby",
+                  "VARIABLE": {
+                    "var": "idx"
+                  },
+                  "VALUE": 1
+                }
+              ]
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "idx"
+              },
+              "VALUE": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "isStage": false,
       "name": "Flash",
       "layerOrder": 5,
       "x": 0,
@@ -4796,13 +6525,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -4813,10 +6559,20 @@
                         "OPERAND": {
                           "op": "operator_lt",
                           "OPERAND1": {
-                            "var": "shards"
+                            "op": "operator_multiply",
+                            "NUM1": {
+                              "var": "shards"
+                            },
+                            "NUM2": 24
                           },
                           "OPERAND2": {
-                            "var": "idx"
+                            "op": "operator_multiply",
+                            "NUM1": {
+                              "var": "idx"
+                            },
+                            "NUM2": {
+                              "var": "goal"
+                            }
                           }
                         }
                       },
@@ -4931,13 +6687,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5035,13 +6808,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5178,13 +6968,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5328,13 +7135,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5478,13 +7302,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5628,13 +7469,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [
@@ -5778,13 +7636,30 @@
                 {
                   "op": "control_if_else",
                   "CONDITION": {
-                    "op": "operator_not",
-                    "OPERAND": {
+                    "op": "operator_or",
+                    "OPERAND1": {
+                      "op": "operator_or",
+                      "OPERAND1": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "playing"
+                      },
+                      "OPERAND2": {
+                        "op": "operator_equals",
+                        "OPERAND1": {
+                          "var": "state"
+                        },
+                        "OPERAND2": "clear"
+                      }
+                    },
+                    "OPERAND2": {
                       "op": "operator_equals",
                       "OPERAND1": {
                         "var": "state"
                       },
-                      "OPERAND2": "title"
+                      "OPERAND2": "gameover"
                     }
                   },
                   "SUBSTACK": [

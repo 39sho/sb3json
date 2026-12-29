@@ -162,11 +162,20 @@ function decompileTarget(
     if (!Array.isArray(v) || v.length < 2 || typeof v[0] !== "string") {
       throw new DecompileError(`変数エントリが不正です: ${id}`);
     }
-    if (v.length > 2 && v[2] === true) {
-      throw new DecompileError(`クラウド変数は v0 未対応です: ${v[0]}`);
+    const value = normalizeScalar(v[1]);
+    const isCloud = v.length > 2 && v[2] === true;
+    if (isCloud) {
+      if (!isStage) {
+        throw new DecompileError(`スプライトのクラウド変数は未対応です: ${v[0]}`);
+      }
+      if (typeof value !== "number") {
+        throw new DecompileError(`クラウド変数の初期値が数値ではありません: ${v[0]}`);
+      }
     }
     localVars.set(id, v[0]);
-    varEntries.push({ name: v[0], value: normalizeScalar(v[1]) });
+    varEntries.push(
+      isCloud ? { name: v[0], value, cloud: true } : { name: v[0], value },
+    );
   }
   const listEntries: ListDecl[] = [];
   for (const [id, l] of Object.entries(listsRaw)) {

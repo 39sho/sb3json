@@ -30,6 +30,8 @@ const floor = (x: any) => op("operator_mathop", { NUM: x, OPERATOR: "floor" });
 const rand = (a: number, b: number) => op("operator_random", { FROM: a, TO: b });
 const key = (k: string) => op("sensing_keypressed", { KEY_OPTION: k });
 const mdown = () => op("sensing_mousedown");
+const mousex = () => op("sensing_mousex");
+const mousey = () => op("sensing_mousey");
 
 const setVar = (name: string, value: any) =>
   op("data_setvariableto", { VARIABLE: V(name), VALUE: value });
@@ -42,6 +44,9 @@ const repeat = (times: any, ...body: B[]) => op("control_repeat", { TIMES: times
 const forever = (...body: B[]) => op("control_forever", { SUBSTACK: body });
 const titleInput = () => or(key("space"), mdown());
 const playInput = () => or(key("space"), key("up arrow"), key("down arrow"), mdown());
+const dirInput = () => or(key("left arrow"), key("right arrow"), key("a"), key("d"));
+const hudVisible = () =>
+  or(eq(V("state"), "playing"), eq(V("state"), "clear"), eq(V("state"), "gameover"));
 
 const sayWarp = (proccode: string, argNames: string[] | undefined, body: B[]): B => ({
   op: "procedures_definition",
@@ -89,6 +94,7 @@ const setSize = (s: any) => op("looks_setsizeto", { SIZE: s });
 const changeSize = (s: any) => op("looks_changesizeby", { CHANGE: s });
 const ghost = (v: any) => op("looks_seteffectto", { EFFECT: "GHOST", VALUE: v });
 const front = () => op("looks_gotofrontback", { FRONT_BACK: "front" });
+const switchBackdrop = (b: string) => op("looks_switchbackdropto", { BACKDROP: b });
 const setRotStyle = (style: string) => op("motion_setrotationstyle", { STYLE: style });
 
 const penClear = () => op("pen_clear");
@@ -114,6 +120,7 @@ const costume = (name: string, file: string, cx: number, cy: number) => ({
 });
 const soundDecl = (name: string, file: string) => ({ name, file: `assets/${file}` });
 const localVar = (name: string, value: any) => ({ name, value });
+const cloudVar = (name: string, value: number) => ({ name, value, cloud: true });
 
 // ---------------------------------------------------------------------------
 // Stage
@@ -121,12 +128,18 @@ const localVar = (name: string, value: any) => ({ name, value });
 
 const stageVars = [
   localVar("state", "title"),
+  localVar("stage", 1),
+  localVar("dirLock", 0),
+  localVar("baseSpeed", 4.1),
+  localVar("maxSpeed", 7.5),
+  localVar("spawnBase", 82),
+  localVar("minInterval", 54),
   localVar("score", 0),
   localVar("lives", 3),
   localVar("combo", 1),
   localVar("comboTimer", 0),
   localVar("shards", 0),
-  localVar("goal", 24),
+  localVar("goal", 32),
   localVar("speed", 4.1),
   localVar("spawnInterval", 82),
   localVar("spawnTimer", 60),
@@ -146,6 +159,7 @@ const stageVars = [
   localVar("pattern", 0),
   localVar("bgmTimer", 1),
   localVar("clearFxTimer", 0),
+  cloudVar("cloudBoard", 1000000000000),
 ];
 
 function setSpawn(x: number, y: number, dx: number, dy: number, count: number, ceil: number): B[] {
@@ -183,51 +197,75 @@ const spawnNextBody: B[] = [
     if_(
       eq(V("pattern"), 0),
       ...setSpawn(285, -83, 65, 0, 2, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(282, 92, 30, -5, 3, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
     // Pattern 1: ceiling spikes + floor shard wave
     if_(
       eq(V("pattern"), 1),
       ...setSpawn(285, 83, 65, 0, 2, 1),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(282, -92, 30, 5, 3, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
     // Pattern 2: floor triple + ceiling shard line
     if_(
       eq(V("pattern"), 2),
       ...setSpawn(270, -83, 62, 0, 3, 0),
+      if_(gt(V("stage"), 2), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(270, 94, 26, 0, 4, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
     // Pattern 3: ceiling triple + floor shard line
     if_(
       eq(V("pattern"), 3),
       ...setSpawn(270, 83, 62, 0, 3, 1),
+      if_(gt(V("stage"), 2), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(270, -94, 26, 0, 4, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
     // Pattern 4: wide floor pair + ceiling shard arc
     if_(
       eq(V("pattern"), 4),
       ...setSpawn(268, -83, 112, 0, 2, 0),
+      if_(gt(V("stage"), 2), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(284, 94, 26, -4, 4, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
     // Pattern 5: wide ceiling pair + floor shard arc
     if_(
       eq(V("pattern"), 5),
       ...setSpawn(268, 83, 112, 0, 2, 1),
+      if_(gt(V("stage"), 2), changeVar("spawnCount", 1)),
       broWait("spawnHazards"),
       ...setSpawn(284, -94, 26, 4, 4, 0),
+      if_(gt(V("stage"), 1), changeVar("spawnCount", 1)),
       broWait("spawnShards"),
     ),
   ),
+];
+
+const prevStageBody: B[] = [
+  changeVar("stage", -1),
+  if_(lt(V("stage"), 1), setVar("stage", 3)),
+  sound("select"),
+];
+
+const nextStageBody: B[] = [
+  changeVar("stage", 1),
+  if_(gt(V("stage"), 3), setVar("stage", 1)),
+  sound("select"),
 ];
 
 const beginRunBody: B[] = [
@@ -237,8 +275,32 @@ const beginRunBody: B[] = [
   setVar("combo", 1),
   setVar("comboTimer", 0),
   setVar("shards", 0),
-  setVar("speed", 4.1),
-  setVar("spawnInterval", 82),
+  setVar("goal", 32),
+  setVar("baseSpeed", 4.1),
+  setVar("maxSpeed", 7.5),
+  setVar("spawnBase", 82),
+  setVar("minInterval", 54),
+  switchBackdrop("backdrop_1"),
+  if_(
+    eq(V("stage"), 2),
+    setVar("goal", 40),
+    setVar("baseSpeed", 4.7),
+    setVar("maxSpeed", 8.2),
+    setVar("spawnBase", 74),
+    setVar("minInterval", 48),
+    switchBackdrop("backdrop_2"),
+  ),
+  if_(
+    eq(V("stage"), 3),
+    setVar("goal", 48),
+    setVar("baseSpeed", 5.3),
+    setVar("maxSpeed", 8.8),
+    setVar("spawnBase", 68),
+    setVar("minInterval", 44),
+    switchBackdrop("backdrop_3"),
+  ),
+  setVar("speed", V("baseSpeed")),
+  setVar("spawnInterval", V("spawnBase")),
   setVar("spawnTimer", 60),
   setVar("spawnIndex", 0),
   setVar("invuln", 0),
@@ -258,6 +320,7 @@ const finishClearBody: B[] = [
   setVar("bgmTimer", 0),
   stopSounds(),
   sound("clear"),
+  bro("submitScore"),
 ];
 
 const finishOverBody: B[] = [
@@ -267,16 +330,23 @@ const finishOverBody: B[] = [
   setVar("bgmTimer", 0),
   stopSounds(),
   sound("gameover"),
+  bro("submitScore"),
 ];
 
 const stageInit: B[] = [
   setVar("state", "title"),
+  setVar("stage", 1),
+  setVar("dirLock", 0),
+  setVar("baseSpeed", 4.1),
+  setVar("maxSpeed", 7.5),
+  setVar("spawnBase", 82),
+  setVar("minInterval", 54),
   setVar("score", 0),
   setVar("lives", 3),
   setVar("combo", 1),
   setVar("comboTimer", 0),
   setVar("shards", 0),
-  setVar("goal", 24),
+  setVar("goal", 32),
   setVar("speed", 4.1),
   setVar("spawnInterval", 82),
   setVar("spawnTimer", 60),
@@ -296,15 +366,17 @@ const stageInit: B[] = [
   setVar("pattern", 0),
   setVar("bgmTimer", 1),
   setVar("clearFxTimer", 0),
+  switchBackdrop("backdrop_1"),
 ];
 
 const stageMain = flag(
   forever(
     if_(gt(V("flash"), 0), changeVar("flash", -1)),
     if_(not(titleInput()), setVar("inputLock", 0)),
+    if_(not(dirInput()), setVar("dirLock", 0)),
     // BGM scheduler (frame based, no timers)
     if_(
-      or(eq(V("state"), "playing"), eq(V("state"), "title")),
+      or(eq(V("state"), "playing"), eq(V("state"), "title"), eq(V("state"), "select")),
       changeVar("bgmTimer", -1),
       if_(
         lt(V("bgmTimer"), 1),
@@ -312,50 +384,93 @@ const stageMain = flag(
         sound("bgm"),
       ),
     ),
-    ifElse(
+    if_(
       eq(V("state"), "title"),
-      [
-        setVar("seed", mod(add(mul(V("seed"), 25173), 13849), 65536)),
-        if_(
-          and(eq(V("inputLock"), 0), titleInput()),
-          setVar("inputLock", 1),
-          callProc("beginRun"),
+      setVar("seed", mod(add(mul(V("seed"), 25173), 13849), 65536)),
+      if_(
+        and(eq(V("inputLock"), 0), titleInput()),
+        setVar("inputLock", 1),
+        setVar("dirLock", 0),
+        setVar("state", "select"),
+        sound("select"),
+      ),
+    ),
+    if_(
+      eq(V("state"), "select"),
+      if_(eq(V("stage"), 1), switchBackdrop("backdrop_1")),
+      if_(eq(V("stage"), 2), switchBackdrop("backdrop_2")),
+      if_(eq(V("stage"), 3), switchBackdrop("backdrop_3")),
+      if_(
+        and(dirInput(), eq(V("dirLock"), 0)),
+        setVar("dirLock", 1),
+        ifElse(
+          or(key("left arrow"), key("a")),
+          [callProc("prevStage")],
+          [callProc("nextStage")],
         ),
-      ],
-      [
-        if_(
-          eq(V("state"), "playing"),
-          if_(gt(V("invuln"), 0), changeVar("invuln", -1)),
-          if_(
-            gt(V("comboTimer"), 0),
-            changeVar("comboTimer", -1),
-            if_(lt(V("comboTimer"), 1), setVar("combo", 1)),
-          ),
-          setVar("speed", add(4.1, mul(V("shards"), 0.13))),
-          if_(gt(V("speed"), 7.5), setVar("speed", 7.5)),
-          setVar("spawnInterval", sub(82, V("shards"))),
-          if_(lt(V("spawnInterval"), 52), setVar("spawnInterval", 52)),
-          if_(gt(V("combo"), 8), setVar("combo", 8)),
-          changeVar("spawnTimer", -1),
-          if_(lt(V("spawnTimer"), 1), setVar("spawnTimer", V("spawnInterval")), callProc("spawnNext")),
-          if_(
-            lt(V("lives"), 1),
-            callProc("finishOver"),
-          ),
-          if_(
-            and(not(lt(V("lives"), 1)), not(lt(V("shards"), V("goal")))),
-            callProc("finishClear"),
-          ),
-        ),
-        if_(
-          or(eq(V("state"), "clear"), eq(V("state"), "gameover")),
-          if_(
-            and(eq(V("inputLock"), 0), titleInput()),
+      ),
+      if_(
+        eq(V("inputLock"), 0),
+        ifElse(
+          mdown(),
+          [
             setVar("inputLock", 1),
-            callProc("beginRun"),
-          ),
+            ifElse(
+              lt(mousex(), -95),
+              [callProc("prevStage")],
+              [
+                ifElse(
+                  gt(mousex(), 95),
+                  [callProc("nextStage")],
+                  [callProc("beginRun")],
+                ),
+              ],
+            ),
+          ],
+          [if_(key("space"), setVar("inputLock", 1), callProc("beginRun"))],
         ),
-      ],
+      ),
+    ),
+    if_(
+      eq(V("state"), "playing"),
+      if_(gt(V("invuln"), 0), changeVar("invuln", -1)),
+      if_(
+        gt(V("comboTimer"), 0),
+        changeVar("comboTimer", -1),
+        if_(lt(V("comboTimer"), 1), setVar("combo", 1)),
+      ),
+      setVar("speed", add(V("baseSpeed"), mul(V("shards"), 0.11))),
+      if_(gt(V("speed"), V("maxSpeed")), setVar("speed", V("maxSpeed"))),
+      setVar("spawnInterval", sub(V("spawnBase"), mul(V("shards"), 0.8))),
+      if_(lt(V("spawnInterval"), V("minInterval")), setVar("spawnInterval", V("minInterval"))),
+      if_(gt(V("combo"), 8), setVar("combo", 8)),
+      changeVar("spawnTimer", -1),
+      if_(lt(V("spawnTimer"), 1), setVar("spawnTimer", V("spawnInterval")), callProc("spawnNext")),
+      if_(lt(V("lives"), 1), callProc("finishOver")),
+      if_(
+        and(not(lt(V("lives"), 1)), not(lt(V("shards"), V("goal")))),
+        callProc("finishClear"),
+      ),
+    ),
+    if_(
+      eq(V("state"), "clear"),
+      if_(
+        and(eq(V("inputLock"), 0), titleInput()),
+        setVar("inputLock", 1),
+        setVar("dirLock", 0),
+        setVar("bgmTimer", 0),
+        if_(lt(V("stage"), 3), changeVar("stage", 1)),
+        setVar("state", "select"),
+        sound("select"),
+      ),
+    ),
+    if_(
+      eq(V("state"), "gameover"),
+      if_(
+        and(eq(V("inputLock"), 0), titleInput()),
+        setVar("inputLock", 1),
+        callProc("beginRun"),
+      ),
     ),
   ),
 );
@@ -364,17 +479,24 @@ const stageTarget = {
   isStage: true,
   name: "Stage",
   variables: stageVars,
-  broadcasts: ["clearField", "spawnHazards", "spawnShards", "startRun"],
-  costumes: [costume("backdrop_grid", "backdrop_grid.svg", 240, 180)],
+  broadcasts: ["clearField", "spawnHazards", "spawnShards", "startRun", "submitScore"],
+  costumes: [
+    costume("backdrop_1", "backdrop_grid.svg", 240, 180),
+    costume("backdrop_2", "backdrop_grid_2.svg", 240, 180),
+    costume("backdrop_3", "backdrop_grid_3.svg", 240, 180),
+  ],
   sounds: [
     soundDecl("bgm", "bgm.wav"),
     soundDecl("start", "start.wav"),
+    soundDecl("select", "select.wav"),
     soundDecl("clear", "clear.wav"),
     soundDecl("gameover", "gameover.wav"),
   ],
   blocks: [
     flag(...stageInit),
     stageMain,
+    defProc("prevStage", undefined, prevStageBody),
+    defProc("nextStage", undefined, nextStageBody),
     defProc("beginRun", undefined, beginRunBody),
     defProc("finishClear", undefined, finishClearBody),
     defProc("finishOver", undefined, finishOverBody),
@@ -446,8 +568,8 @@ const playerTarget = {
       show(),
       penClear(),
       penColor("#22e6ff"),
-      penSize(4),
-      penParamSet("transparency", 12),
+      penSize(3),
+      penParamSet("transparency", 28),
       penDown(),
     ),
     flag(
@@ -463,6 +585,7 @@ const playerTarget = {
                 if_(
                   eq(V("flipLock"), 0),
                   setVar("flipLock", 1),
+                  penClear(),
                   setVar("gdir", sub(0, V("gdir"))),
                   setVar("vy", mul(V("gdir"), 3.6)),
                   ifElse(
@@ -484,8 +607,8 @@ const playerTarget = {
             if_(gt(ypos(), 90), sety(90), setVar("vy", 0)),
             setVar("px", xpos()),
             setVar("py", ypos()),
-            penParamBy("color", add(2.2, mul(V("combo"), 0.25))),
-            penSize(add(4, mul(V("combo"), 0.35))),
+            penParamBy("color", add(1.8, mul(V("combo"), 0.2))),
+            penSize(add(2.5, mul(V("combo"), 0.25))),
             ifElse(
               gt(V("invuln"), 0),
               [ifElse(gt(mod(V("invuln"), 6), 2), [ghost(65)], [ghost(15)])],
@@ -803,7 +926,11 @@ const gridTileTarget = {
   visible: false,
   rotationStyle: "don't rotate",
   variables: [localVar("tileOffset", 0)],
-  costumes: [costume("grid_tile", "grid_tile.svg", 240, 110)],
+  costumes: [
+    costume("grid_1", "grid_tile.svg", 240, 110),
+    costume("grid_2", "grid_tile_2.svg", 240, 110),
+    costume("grid_3", "grid_tile_3.svg", 240, 110),
+  ],
   blocks: [
     flag(
       hide(),
@@ -817,6 +944,7 @@ const gridTileTarget = {
       gotoxy(V("tileOffset"), 0),
       show(),
       forever(
+        switchCostume(V("stage")),
         ifElse(
           eq(V("state"), "playing"),
           [changex(sub(0, V("speed")))],
@@ -867,7 +995,11 @@ const screenTarget = {
   ],
   costumes: [
     costume("screen_title", "screen_title.svg", 240, 180),
+    costume("screen_select_1", "screen_select_1.svg", 240, 180),
+    costume("screen_select_2", "screen_select_2.svg", 240, 180),
+    costume("screen_select_3", "screen_select_3.svg", 240, 180),
     costume("screen_clear", "screen_clear.svg", 240, 180),
+    costume("screen_clear_final", "screen_clear_final.svg", 240, 180),
     costume("screen_gameover", "screen_gameover.svg", 240, 180),
     costume("spark_core", "spark_core.svg", 10, 10),
   ],
@@ -884,8 +1016,28 @@ const screenTarget = {
       forever(
         if_(eq(V("state"), "title"), switchCostume("screen_title"), show(), front()),
         if_(
+          eq(V("state"), "select"),
+          ifElse(
+            eq(V("stage"), 1),
+            [switchCostume("screen_select_1")],
+            [
+              ifElse(
+                eq(V("stage"), 2),
+                [switchCostume("screen_select_2")],
+                [switchCostume("screen_select_3")],
+              ),
+            ],
+          ),
+          show(),
+          front(),
+        ),
+        if_(
           eq(V("state"), "clear"),
-          switchCostume("screen_clear"),
+          ifElse(
+            lt(V("stage"), 3),
+            [switchCostume("screen_clear")],
+            [switchCostume("screen_clear_final")],
+          ),
           show(),
           front(),
           changeVar("fxTimer", -1),
@@ -925,6 +1077,118 @@ const screenTarget = {
       setVar("role", 0),
     ]),
     defProc("floatSpark", undefined, screenFly),
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// Leaderboard (cloud top 3, packed into one numeric cloud variable)
+// ---------------------------------------------------------------------------
+
+const leaderboardTarget = {
+  isStage: false,
+  name: "Leaderboard",
+  layerOrder: 15,
+  x: 0,
+  y: 0,
+  visible: false,
+  rotationStyle: "don't rotate",
+  variables: [
+    localVar("isClone", 0),
+    localVar("idx", 0),
+    localVar("row", 0),
+    localVar("col", 0),
+    localVar("v", 0),
+    localVar("place", 1),
+    localVar("d", 0),
+    localVar("board", 1000000000000),
+    localVar("r1", 0),
+    localVar("r2", 0),
+    localVar("r3", 0),
+    localVar("s", 0),
+  ],
+  costumes: Array.from({ length: 10 }, (_, digit) =>
+    costume(String(digit), `digit_${digit}.svg`, 13, 18),
+  ),
+  blocks: [
+    flag(hide(), setVar("isClone", 0), callProc("makeBoard"), hide()),
+    onMsg(
+      "submitScore",
+      if_(
+        eq(V("isClone"), 0),
+        setVar("s", V("score")),
+        setVar("board", V("cloudBoard")),
+        setVar("r1", floor(mod(div(V("board"), 100000000), 10000))),
+        setVar("r2", floor(mod(div(V("board"), 10000), 10000))),
+        setVar("r3", mod(V("board"), 10000)),
+        if_(
+          and(gt(V("s"), V("r3")), lt(V("s"), 10000)),
+          ifElse(
+            gt(V("s"), V("r1")),
+            [setVar("r3", V("r2")), setVar("r2", V("r1")), setVar("r1", V("s"))],
+            [
+              ifElse(
+                gt(V("s"), V("r2")),
+                [setVar("r3", V("r2")), setVar("r2", V("s"))],
+                [setVar("r3", V("s"))],
+              ),
+            ],
+          ),
+          setVar(
+            "cloudBoard",
+            add(
+              1000000000000,
+              add(mul(V("r1"), 100000000), add(mul(V("r2"), 10000), V("r3"))),
+            ),
+          ),
+        ),
+      ),
+    ),
+    onClone(
+      setVar("isClone", 1),
+      setVar("row", floor(div(V("idx"), 4))),
+      setVar("col", mod(V("idx"), 4)),
+      setVar(
+        "place",
+        // col 0..3 -> 1000, 100, 10, 1
+        {
+          op: "operator_mathop",
+          NUM: V("col"),
+          OPERATOR: "10 ^",
+        },
+      ),
+      setVar("place", floor(div(1000, V("place")))),
+      gotoxy(mul(V("col"), 18), sub(-1, mul(V("row"), 22))),
+      setSize(60),
+      ghost(0),
+      forever(
+        ifElse(
+          or(eq(V("state"), "clear"), eq(V("state"), "gameover")),
+          [
+            if_(
+              eq(V("row"), 0),
+              setVar("v", floor(mod(div(V("cloudBoard"), 100000000), 10000))),
+            ),
+            if_(
+              eq(V("row"), 1),
+              setVar("v", floor(mod(div(V("cloudBoard"), 10000), 10000))),
+            ),
+            if_(
+              eq(V("row"), 2),
+              setVar("v", mod(V("cloudBoard"), 10000)),
+            ),
+            setVar("d", add(mod(floor(div(V("v"), V("place"))), 10), 1)),
+            switchCostume(V("d")),
+            show(),
+          ],
+          [hide()],
+        ),
+      ),
+    ),
+    sayWarp("makeBoard", undefined, [
+      setVar("idx", 0),
+      repeat(12, createClone(), changeVar("idx", 1)),
+      setVar("idx", 0),
+    ]),
   ],
 };
 
@@ -981,10 +1245,10 @@ const syncPipsTarget = {
       setSize(100),
       forever(
         ifElse(
-          not(eq(V("state"), "title")),
+          hudVisible(),
           [
             ifElse(
-              not(lt(V("shards"), V("idx"))),
+              not(lt(mul(V("shards"), 24), mul(V("idx"), V("goal")))),
               [switchCostume("pip_lit")],
               [switchCostume("pip_dim")],
             ),
@@ -1020,7 +1284,7 @@ const lifeMeterTarget = {
     flag(
       forever(
         ifElse(
-          not(eq(V("state"), "title")),
+          hudVisible(),
           [switchCostume(add(V("lives"), 1)), show()],
           [hide()],
         ),
@@ -1044,7 +1308,7 @@ const comboMeterTarget = {
     flag(
       forever(
         ifElse(
-          not(eq(V("state"), "title")),
+          hudVisible(),
           [
             switchCostume(V("combo")),
             setSize(add(100, mul(sub(V("combo"), 1), 3))),
@@ -1075,7 +1339,7 @@ const scoreDigitTargets = scorePlaces.map((place, index) => ({
       setVar("d", 0),
       forever(
         ifElse(
-          not(eq(V("state"), "title")),
+          hudVisible(),
           [
             setVar("d", add(mod(floor(div(V("score"), place)), 10), 1)),
             switchCostume(V("d")),
@@ -1102,6 +1366,7 @@ const project = {
     hazardTarget,
     gridTileTarget,
     screenTarget,
+    leaderboardTarget,
     flashTarget,
     syncPipsTarget,
     lifeMeterTarget,

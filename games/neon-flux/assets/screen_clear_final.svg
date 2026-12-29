@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+<rect x="0" y="70" width="480" height="220" fill="#020b12" opacity="0.62"/>
+<rect x="44" y="78" width="392" height="204" rx="16" fill="#04141a" opacity="0.95" stroke="#52ffd0" stroke-width="2.4"/>
+<rect x="44" y="78" width="392" height="204" rx="16" fill="none" stroke="#52ffd0" stroke-width="9" opacity="0.14"/>
+<path d="M90 106 L96 114 L90 122 L84 114 Z M390 106 L396 114 L390 122 L384 114 Z" fill="#52ffd0" opacity="0.85"/>
+<text x="240" y="114" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-size="29" font-weight="900" letter-spacing="1.6" fill="#eafffb" stroke="#52ffd0" stroke-width="0.8">ALL STAGES CLEAR</text>
+<text x="240" y="136" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" letter-spacing="5.5" fill="#81ffb7">GRID MASTER</text>
+<line x1="104" y1="148" x2="376" y2="148" stroke="#1f6a5f" stroke-width="1.2"/>
+<text x="240" y="163" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8.4" font-weight="bold" letter-spacing="2.2" fill="#7de8d0">TOP SCORES // CLOUD</text>
+<text x="220" y="185" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="bold" letter-spacing="1.2" fill="#9be8d8">1ST</text><text x="220" y="207" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="bold" letter-spacing="1.2" fill="#9be8d8">2ND</text><text x="220" y="229" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="bold" letter-spacing="1.2" fill="#9be8d8">3RD</text>
+<text x="240" y="254" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="0.9" fill="#eafffb">SPACE / CLICK: STAGE SELECT  |  GREEN FLAG: TITLE</text>
+<text x="240" y="270" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.6" letter-spacing="1.4" fill="#6bd9c4" opacity="0.95">FLUX NETWORK SECURED // 3 OF 3 STAGES</text>
+</svg>

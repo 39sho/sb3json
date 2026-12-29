@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#080412"/>
+    <stop offset="0.5" stop-color="#120a26"/>
+    <stop offset="1" stop-color="#07040f"/>
+  </linearGradient>
+  <linearGradient id="play" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#150b30"/>
+    <stop offset="0.5" stop-color="#0d081f"/>
+    <stop offset="1" stop-color="#1b0a23"/>
+  </linearGradient>
+</defs>
+<rect width="480" height="360" fill="url(#bg)"/>
+<rect x="0" y="70" width="480" height="220" fill="url(#play)"/>
+<ellipse cx="240" cy="180" rx="230" ry="108" fill="#3a1f6b" opacity="0.16"/>
+<circle cx="36" cy="96" r="1.2" fill="#c9a8ff" opacity="0.7"/><circle cx="88" cy="132" r="1" fill="#f6f0ff" opacity="0.7"/><circle cx="148" cy="84" r="1.4" fill="#ff9b5a" opacity="0.7"/><circle cx="205" cy="122" r="0.9" fill="#f6f0ff" opacity="0.7"/><circle cx="262" cy="92" r="1.1" fill="#c9a8ff" opacity="0.7"/><circle cx="322" cy="141" r="1.3" fill="#f6f0ff" opacity="0.7"/><circle cx="381" cy="88" r="1" fill="#ff9b5a" opacity="0.7"/><circle cx="435" cy="126" r="1.2" fill="#c9a8ff" opacity="0.7"/><circle cx="60" cy="246" r="1.1" fill="#f6f0ff" opacity="0.7"/><circle cx="128" cy="268" r="1.3" fill="#ff9b5a" opacity="0.7"/><circle cx="190" cy="236" r="0.9" fill="#c9a8ff" opacity="0.7"/><circle cx="251" cy="262" r="1.1" fill="#f6f0ff" opacity="0.7"/><circle cx="316" cy="244" r="1.2" fill="#c9a8ff" opacity="0.7"/><circle cx="388" cy="268" r="0.9" fill="#f6f0ff" opacity="0.7"/><circle cx="449" cy="238" r="1.3" fill="#ff9b5a" opacity="0.7"/><circle cx="110" cy="180" r="0.8" fill="#c9a8ff" opacity="0.7"/><circle cx="364" cy="190" r="0.8" fill="#f6f0ff" opacity="0.7"/>
+<line x1="0" y1="125" x2="480" y2="125" stroke="#2e1d5c" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<line x1="0" y1="180" x2="480" y2="180" stroke="#2e1d5c" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<line x1="0" y1="235" x2="480" y2="235" stroke="#2e1d5c" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<rect x="0" y="0" width="480" height="70" fill="#0b0618" opacity="0.86"/>
+<rect x="0" y="290" width="480" height="70" fill="#0b0618" opacity="0.86"/>
+<line x1="0" y1="70" x2="480" y2="70" stroke="#22e6ff" stroke-width="7" opacity="0.16"/>
+<line x1="0" y1="70" x2="480" y2="70" stroke="#22e6ff" stroke-width="2.4"/>
+<line x1="0" y1="290" x2="480" y2="290" stroke="#ff2bd6" stroke-width="7" opacity="0.16"/>
+<line x1="0" y1="290" x2="480" y2="290" stroke="#ff2bd6" stroke-width="2.4"/>
+<text x="14" y="12" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#c9a8ff" opacity="0.9">SCORE</text>
+<text x="295" y="12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ffb27a" opacity="0.9">COMBO</text>
+<text x="466" y="12" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ffb27a" opacity="0.9">LIVES</text>
+<text x="48" y="314" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#c9a8ff" opacity="0.9">CORE SYNC</text>
+<text x="432" y="314" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="#c5b6e8" opacity="0.9">SPACE / UP / DOWN / CLICK = FLIP</text>
+<rect x="44" y="325" width="392" height="14" rx="7" fill="#120e2c" stroke="#2a2358" stroke-width="1"/>
+</svg>

@@ -47,7 +47,10 @@ v0 の 4 項目はすべて実装済みで、`npm test` により自動検証さ
   v0 では `pen` を最初の対応拡張としてカタログに持つ（他拡張はカタログ追加で拡張）。
 - **アセット**: ソースファイルからの相対パス参照。コンパイラが読み込んで md5 を計算し zip に格納する。
   リポジトリに自作の簡易猫 SVG を同梱し、単体で v0 ゴールを再現できるようにする。
-- **モニター・コメント・クラウド変数**: v0 では未対応。逆コンパイル時は黙って捨てずエラーにする。
+- **モニター・コメント**: v0 では未対応。逆コンパイル時は黙って捨てずエラーにする。
+- **クラウド変数**: 対応する（Stage のグローバル変数のみ、数値初期値、最大 10 個）。
+  コンパイル時は `project.json` の変数エントリを `[name, value, true]` にし、逆コンパイルは `cloud: true` を出力する。
+  実際のオンライン同期は Scratch 実行環境（公式オンライン等）側の機能で、ローカル / ヘッドレスでは普通の変数として動作する。
 
 ## 2. パイプライン
 
@@ -114,7 +117,7 @@ Stage と Sprite は `isStage` で判別する。
 |---|---|---|---|
 | `isStage` | ✓ | — | `true` = Stage, `false` = Sprite |
 | `name` | ✓ | — | Stage は `"Stage"` 固定。Sprite は一意な名前（`"_stage_"` 禁止） |
-| `variables` | | `[]` | 変数宣言 `{ "name": string, "value": string\|number\|boolean }` |
+| `variables` | | `[]` | 変数宣言 `{ "name": string, "value": string\|number\|boolean, "cloud"?: true }` |
 | `lists` | | `[]` | リスト宣言 `{ "name": string, "value": Scalar[] }` |
 | `costumes` | ✓ | — | 1 個以上のコスチューム/背景宣言 |
 | `sounds` | | `[]` | 音宣言 |
@@ -232,6 +235,9 @@ C ブロックと変数の例:
 - 変数・リスト・ブロードキャストは**名前**で宣言・参照する。ID はコンパイラが決定的に生成する。
   - 変数/リストはカレントターゲットのローカル宣言を先に探し、なければ Stage のグローバル宣言を探す。
   - v0 ではローカル名とグローバル名の衝突を禁止する（曖昧さをなくすため）。
+- クラウド変数: Stage の変数宣言に `"cloud": true` を付けると `project.json` では `[name, value, true]` になる
+  （Stage のみ。スプライト側では `E_CLOUD_VARIABLE_SCOPE`）。初期値は数値必須（`E_CLOUD_VALUE`）、
+  1 プロジェクト最大 10 個（`E_CLOUD_LIMIT`）。逆コンパイルは `cloud: true` を正準形として出力する。
 - リテラル値の shadow 生成（どの primitive コードを使うか）はカタログが決める。
   例: `STEPS` は `math_number`（primitive 4）、`MESSAGE` は `text`（primitive 10）。
 - メニュー入力は DSL では文字列で書き、コンパイラがメニュー shadow ブロックを生成する
@@ -358,7 +364,8 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   `E_UNKNOWN_EXTENSION`, `E_DUPLICATE_EXTENSION`, `E_EXTENSION_NOT_DECLARED`,
   `E_TOP_LEVEL_SHAPE`, `E_NOT_STATEMENT`, `E_NEXT_NOT_ALLOWED`, `E_NESTED_NEXT`,
   `E_NESTED_HAT`, `E_CAP_NOT_LAST`, `E_DUPLICATE_*`, `E_SHADOWED_*`, `E_COSTUME_INDEX`,
-  `E_RESERVED_NAME`, `E_STAGE_FIRST`, `E_STAGE_COUNT`, `E_ASSET_READ`, `E_ASSET_FORMAT`。
+  `E_RESERVED_NAME`, `E_CLOUD_VALUE`, `E_CLOUD_LIMIT`, `E_CLOUD_VARIABLE_SCOPE`,
+  `E_STAGE_FIRST`, `E_STAGE_COUNT`, `E_ASSET_READ`, `E_ASSET_FORMAT`。
 
 ### 4.3 Zod が担当する範囲
 
@@ -398,6 +405,7 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   - スタック入力: 空なら `inputs` から省略、非空なら `[2, firstBlockId]`
 - フィールド: 単純値は `[value]`（逆コンパイルは `[value, null]` 形式も受け付ける）、
   変数/リスト/ブロードキャストは `[name, id]`。
+- クラウド変数は Stage の `variables` エントリを `[name, value, true]` として出力する。
 - `data_variable` / `data_listcontents` の明示ブロックは primitive `[12/13, name, id]` に圧縮する。
 - 数値・色などの shadow primitive コードはカタログ定義に従う
   （4: math_number, 5: positive_number, 6: whole_number, 7: integer, 8: angle, 9: colour, 10: text）。
@@ -428,9 +436,10 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
 - `procedures_call` は同一ターゲットの定義表から引数順・型を引き、`inputs[argId]` を `ARGS` 配列に戻す。
   呼び出し先定義が見つからない場合や引数入力が欠けている場合は `DecompileError`。
 - 変数/リスト/ブロードキャストの ID を宣言名へ解決する。
-- スキーマに存在するが DSL で表現できない情報（モニター、コメント、クラウド変数、
+- スキーマに存在するが DSL で表現できない情報（モニター、コメント、
   カタログ外 opcode、未知の拡張、トップレベルの変数/リストレポーター、未接続の非 shadow ブロック、
-  スプライト側の broadcasts）は黙って捨てず `DecompileError` を投げる。
+  スプライト側の broadcasts、スプライト側のクラウド変数、数値でないクラウド変数初期値）は
+  黙って捨てず `DecompileError` を投げる。Stage のクラウド変数は `cloud: true` として読み込む。
   `data_variable` 等の非圧縮 primitive shadow ブロックも正規化して読み込む。
 - フィールドは `[value]` と `[value, null]` の両方を受け付ける。
 - 正準形は 3.5 の通り。正準形→コンパイル→逆コンパイルは同じソースになり、
@@ -470,7 +479,7 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
 
 ## 9. テスト戦略と実装状況
 
-`npm test` で 49 テスト（11 ファイル）を実行する。
+`npm test` で 51 テスト（11 ファイル）を実行する。
 
 - `test/schema.test.ts`: 正常/異常ソースの Zod パース、`layerOrder` 制約、JSON Schema 生成の一致、JSON/Zod エラーの行:列。
 - `test/validate.test.ts`: 未定義参照、重複、メニュー値（大文字小文字の扱いを含む）、形状不一致、拡張未宣言、
@@ -480,7 +489,8 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   ヘッドレス VM（旗→移動→「こんにちは」→2 秒後に消える）、逆コンパイル往復のバイト一致、
   非圧縮 primitive shadow の正規化。
 - `test/blocks.test.ts`: 変数/リスト/ブロードキャスト、メニュー shadow、reporter、C ブロック、
-  `control_stop` mutation、ペン拡張を含むリッチな往復、VM 実行、逆コンパイルエラー。
+  `control_stop` mutation、ペン拡張を含むリッチな往復、VM 実行、逆コンパイルエラー、
+  クラウド変数（Stage のみ・数値初期値・最大 10 個、`[name,value,true]` 往復、意味検証）。
 - `test/procedures.test.ts`: カスタムブロックの定義・呼び出し・引数（`%s`/`%n`/`%b`）・warp、
   prototype/引数 shadow/mutation の生成、DSL 正準形往復のバイト一致、`scratch-vm` での引数付き実行、
   意味検証エラー、壊れた手続きグラフの逆コンパイルエラー。
@@ -494,17 +504,19 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
 - `test/neon-flux.test.ts`: サンプルゲーム NEON FLUX の検証。ソースのコンパイル / `scratch-parser` 通過、
   コミット済み `games/neon-flux/dist/neon-flux.sb3` と再コンパイル結果の一致、
   逆コンパイル→再コンパイルの正準形 / `.sb3` バイト一致、WAV アセット、
-  ヘッドレス入力によるタイトル→開始（キー / マウス）→重力反転→コア取得 / コンボ / HUD 更新→
-  被弾→ゲームオーバー→リトライ→緑の旗リスタート→オートパイロットによるクリアと
-  クリア画面の演出・再スタートを確認。
+  ヘッドレス入力によるタイトル→ステージセレクト（キー / マウス）→開始→重力反転→
+  コア取得 / コンボ / HUD 更新→被弾→ゲームオーバー→リトライ→緑の旗リスタート、
+  3 ステージ（32 / 40 / 48 コア）の設定・遷移・クリア画面・紙吹雪、
+  クラウド変数 `cloudBoard` に保存される TOP 3 スコアのパック / 復元とリーダーボード表示を確認。
 - `test/cli.test.ts`: validate/build/decompile の一連の CLI 動作、タイムゾーンを跨いだ
   再現性、失敗時に出力しないこと。
 - 実装ファイル: `src/schema/`, `src/catalog/`, `src/procedures.ts`, `src/scope.ts`, `src/validate.ts`,
   `src/compile.ts`, `src/decompile.ts`, `src/assets.ts`, `src/sb3.ts`, `src/headless.ts`, `src/cli.ts`,
   `examples/cat.sb3.json`, `examples/assets/*.svg`。
 - 実プロジェクト例: `games/neon-flux/`（sb3json ソース、SVG / WAV アセット、生成スクリプト、
-  生成済み `dist/neon-flux.sb3`）。v0 のカタログ範囲（コア + カスタムブロック + pen）のみを使用し、
-  モニター・コメント・クラウド変数は使用していない。
+  生成済み `dist/neon-flux.sb3`）。v0 のカタログ範囲（コア + カスタムブロック + pen）と
+  クラウド変数 1 個（TOP 3 スコアを 13 桁の数値にパック）を使用し、
+  モニター・コメントは使用していない。
 - 追加検証として、scratch-vm 同梱の 5 スプライト・ペン拡張・カスタムブロック入り実プロジェクト
   （コメント除去後）を逆コンパイル→再コンパイルし、`scratch-parser` 通過と逆コンパイル冪等性を確認済み。
 
@@ -514,7 +526,7 @@ VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, 
   既存プロジェクトの非標準 `argumentdefaults` の保持（v0 は型ごとの標準既定値に正規化）
 - モニター（変数・リストの表示、スライダー、座標）— 逆コンパイル時はエラー
 - コメント — 逆コンパイル時はエラー
-- クラウド変数 — 逆コンパイル時はエラー
+- クラウド変数のオンライン同期・競合解決は Scratch 実行環境依存（ツールチェーンとヘッドレスでは通常の変数として動作）
 - トップレベルの変数/リストレポーター（ブロックとして置かれたもの）— 逆コンパイル時はエラー
 - 未接続の非 shadow ブロック、スプライト側の `broadcasts` — 逆コンパイル時はエラー
 - サウンドのメタデータ完全解析（MP3 の rate/sampleCount などは既定値）

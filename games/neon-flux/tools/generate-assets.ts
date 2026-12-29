@@ -27,78 +27,142 @@ function svg(width: number, height: number, body: string, viewBox?: string): str
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${vb}">${body}</svg>\n`;
 }
 
-const stars = [
-  [36, 96, 1.2, "#7df9ff"], [88, 132, 1, "#ffffff"], [148, 84, 1.4, "#ff8bea"],
-  [205, 122, 0.9, "#ffffff"], [262, 92, 1.1, "#7df9ff"], [322, 141, 1.3, "#ffffff"],
-  [381, 88, 1, "#ff8bea"], [435, 126, 1.2, "#7df9ff"], [60, 246, 1.1, "#ffffff"],
-  [128, 268, 1.3, "#ff8bea"], [190, 236, 0.9, "#7df9ff"], [251, 262, 1.1, "#ffffff"],
-  [316, 244, 1.2, "#7df9ff"], [388, 268, 0.9, "#ffffff"], [449, 238, 1.3, "#ff8bea"],
-  [110, 180, 0.8, "#7df9ff"], [364, 190, 0.8, "#ffffff"],
-];
-const starMarkup = stars
-  .map(([cx, cy, r, fill]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="0.7"/>`)
-  .join("");
+interface BackdropTheme {
+  file: string;
+  bg: [string, string, string];
+  play: [string, string, string];
+  ellipse: string;
+  guide: string;
+  panel: string;
+  stars: [string, string, string];
+  labelMain: string;
+  labelAccent: string;
+  labelInstr: string;
+  trackFill: string;
+  trackStroke: string;
+}
 
-writeAsset(
-  "backdrop_grid.svg",
-  svg(
+const BACKDROP_THEMES: BackdropTheme[] = [
+  {
+    file: "backdrop_grid.svg",
+    bg: ["#04050f", "#090b24", "#05040f"],
+    play: ["#081434", "#0a0b24", "#170a2c"],
+    ellipse: "#13266b",
+    guide: "#1a3470",
+    panel: "#050612",
+    stars: ["#7df9ff", "#ffffff", "#ff8bea"],
+    labelMain: "#72f4ff",
+    labelAccent: "#ff8bea",
+    labelInstr: "#a9b8ff",
+    trackFill: "#0a0f2c",
+    trackStroke: "#1d2a55",
+  },
+  {
+    file: "backdrop_grid_2.svg",
+    bg: ["#020b09", "#061a17", "#020b09"],
+    play: ["#07231f", "#05161a", "#0a1b13"],
+    ellipse: "#1c6a5b",
+    guide: "#175346",
+    panel: "#03100e",
+    stars: ["#7dffd6", "#eafff8", "#ffd23f"],
+    labelMain: "#7dffd6",
+    labelAccent: "#ffd66b",
+    labelInstr: "#b8eedb",
+    trackFill: "#081b18",
+    trackStroke: "#1d4a3f",
+  },
+  {
+    file: "backdrop_grid_3.svg",
+    bg: ["#080412", "#120a26", "#07040f"],
+    play: ["#150b30", "#0d081f", "#1b0a23"],
+    ellipse: "#3a1f6b",
+    guide: "#2e1d5c",
+    panel: "#0b0618",
+    stars: ["#c9a8ff", "#f6f0ff", "#ff9b5a"],
+    labelMain: "#c9a8ff",
+    labelAccent: "#ffb27a",
+    labelInstr: "#c5b6e8",
+    trackFill: "#120e2c",
+    trackStroke: "#2a2358",
+  },
+];
+
+const STAR_POINTS: Array<[number, number, number, number]> = [
+  [36, 96, 1.2, 0], [88, 132, 1, 1], [148, 84, 1.4, 2],
+  [205, 122, 0.9, 1], [262, 92, 1.1, 0], [322, 141, 1.3, 1],
+  [381, 88, 1, 2], [435, 126, 1.2, 0], [60, 246, 1.1, 1],
+  [128, 268, 1.3, 2], [190, 236, 0.9, 0], [251, 262, 1.1, 1],
+  [316, 244, 1.2, 0], [388, 268, 0.9, 1], [449, 238, 1.3, 2],
+  [110, 180, 0.8, 0], [364, 190, 0.8, 1],
+];
+
+function backdropSvg(t: BackdropTheme): string {
+  const starMarkup = STAR_POINTS.map(
+    ([cx, cy, r, ci]) =>
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${t.stars[ci]}" opacity="0.7"/>`,
+  ).join("");
+  return svg(
     480,
     360,
     `
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#04050f"/>
-    <stop offset="0.5" stop-color="#090b24"/>
-    <stop offset="1" stop-color="#05040f"/>
+    <stop offset="0" stop-color="${t.bg[0]}"/>
+    <stop offset="0.5" stop-color="${t.bg[1]}"/>
+    <stop offset="1" stop-color="${t.bg[2]}"/>
   </linearGradient>
   <linearGradient id="play" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#081434"/>
-    <stop offset="0.5" stop-color="#0a0b24"/>
-    <stop offset="1" stop-color="#170a2c"/>
+    <stop offset="0" stop-color="${t.play[0]}"/>
+    <stop offset="0.5" stop-color="${t.play[1]}"/>
+    <stop offset="1" stop-color="${t.play[2]}"/>
   </linearGradient>
 </defs>
 <rect width="480" height="360" fill="url(#bg)"/>
 <rect x="0" y="70" width="480" height="220" fill="url(#play)"/>
-<ellipse cx="240" cy="180" rx="230" ry="108" fill="#13266b" opacity="0.16"/>
+<ellipse cx="240" cy="180" rx="230" ry="108" fill="${t.ellipse}" opacity="0.16"/>
 ${starMarkup}
-<line x1="0" y1="125" x2="480" y2="125" stroke="#1a3470" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
-<line x1="0" y1="180" x2="480" y2="180" stroke="#1a3470" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
-<line x1="0" y1="235" x2="480" y2="235" stroke="#1a3470" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
-<rect x="0" y="0" width="480" height="70" fill="#050612" opacity="0.86"/>
-<rect x="0" y="290" width="480" height="70" fill="#050612" opacity="0.86"/>
+<line x1="0" y1="125" x2="480" y2="125" stroke="${t.guide}" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<line x1="0" y1="180" x2="480" y2="180" stroke="${t.guide}" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<line x1="0" y1="235" x2="480" y2="235" stroke="${t.guide}" stroke-width="1" stroke-dasharray="4 10" opacity="0.55"/>
+<rect x="0" y="0" width="480" height="70" fill="${t.panel}" opacity="0.86"/>
+<rect x="0" y="290" width="480" height="70" fill="${t.panel}" opacity="0.86"/>
 <line x1="0" y1="70" x2="480" y2="70" stroke="#22e6ff" stroke-width="7" opacity="0.16"/>
 <line x1="0" y1="70" x2="480" y2="70" stroke="#22e6ff" stroke-width="2.4"/>
 <line x1="0" y1="290" x2="480" y2="290" stroke="#ff2bd6" stroke-width="7" opacity="0.16"/>
 <line x1="0" y1="290" x2="480" y2="290" stroke="#ff2bd6" stroke-width="2.4"/>
-<text x="14" y="12" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#72f4ff" opacity="0.9">SCORE</text>
-<text x="295" y="12" text-anchor="middle" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ff8bea" opacity="0.9">COMBO</text>
-<text x="466" y="12" text-anchor="end" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ff8bea" opacity="0.9">LIVES</text>
-<text x="48" y="314" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#7df9ff" opacity="0.9">CORE SYNC</text>
-<text x="432" y="314" text-anchor="end" font-family="${SANS}" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="#a9b8ff" opacity="0.9">SPACE / UP / DOWN / CLICK = FLIP</text>
-<rect x="44" y="325" width="392" height="14" rx="7" fill="#0a0f2c" stroke="#1d2a55" stroke-width="1"/>
+<text x="14" y="12" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="${t.labelMain}" opacity="0.9">SCORE</text>
+<text x="295" y="12" text-anchor="middle" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="${t.labelAccent}" opacity="0.9">COMBO</text>
+<text x="466" y="12" text-anchor="end" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="${t.labelAccent}" opacity="0.9">LIVES</text>
+<text x="48" y="314" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="1.8" fill="${t.labelMain}" opacity="0.9">CORE SYNC</text>
+<text x="432" y="314" text-anchor="end" font-family="${SANS}" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="${t.labelInstr}" opacity="0.9">SPACE / UP / DOWN / CLICK = FLIP</text>
+<rect x="44" y="325" width="392" height="14" rx="7" fill="${t.trackFill}" stroke="${t.trackStroke}" stroke-width="1"/>
 `,
-  ),
-);
+  );
+}
 
-writeAsset(
-  "grid_tile.svg",
-  svg(
+for (const theme of BACKDROP_THEMES) {
+  writeAsset(theme.file, backdropSvg(theme));
+}
+
+function gridTileSvg(lineColor: string, glowColor: string): string {
+  const lines = [24, 72, 120, 168, 216, 264, 312, 360, 408, 456];
+  return svg(
     480,
     220,
     `
-<g stroke="#1e3f9e" stroke-width="2" opacity="0.72">
-${[24, 72, 120, 168, 216, 264, 312, 360, 408, 456]
-  .map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="220"/>`)
-  .join("\n")}
+<g stroke="${lineColor}" stroke-width="2" opacity="0.72">
+${lines.map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="220"/>`).join("\n")}
 </g>
-<g stroke="#22e6ff" stroke-width="7" opacity="0.06">
-${[24, 72, 120, 168, 216, 264, 312, 360, 408, 456]
-  .map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="220"/>`)
-  .join("\n")}
+<g stroke="${glowColor}" stroke-width="7" opacity="0.06">
+${lines.map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="220"/>`).join("\n")}
 </g>
 `,
-  ),
-);
+  );
+}
+
+writeAsset("grid_tile.svg", gridTileSvg("#1e3f9e", "#22e6ff"));
+writeAsset("grid_tile_2.svg", gridTileSvg("#1c7a63", "#52ffd0"));
+writeAsset("grid_tile_3.svg", gridTileSvg("#4b3a9e", "#b78cff"));
 
 const playerShape = (flip: boolean): string => {
   const transform = flip ? ` transform="translate(0,44) scale(1,-1)"` : "";
@@ -330,53 +394,134 @@ ${[288, 312, 336].map((y) => `<line x1="0" y1="${y}" x2="480" y2="${y}"/>`).join
 <rect x="68" y="230" width="344" height="82" rx="11" fill="none" stroke="#22e6ff" stroke-width="6" opacity="0.08"/>
 <text x="240" y="256" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="bold" letter-spacing="2.2" fill="#9dfbff">SPACE / CLICK TO START</text>
 <text x="240" y="278" text-anchor="middle" font-family="${SANS}" font-size="10.2" font-weight="bold" letter-spacing="0.7" fill="#c7d4ff">FLIP GRAVITY: SPACE / UP / DOWN / CLICK</text>
-<text x="240" y="297" text-anchor="middle" font-family="${SANS}" font-size="10.2" font-weight="bold" letter-spacing="0.7" fill="#c7d4ff">COLLECT 24 CORES / DODGE SPIKES / COMBO x8</text>
-<text x="240" y="338" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#ffa4ef">スペース / クリックで重力反転 ・ コアを24個集めてクリア</text>
+<text x="240" y="297" text-anchor="middle" font-family="${SANS}" font-size="10.2" font-weight="bold" letter-spacing="0.7" fill="#c7d4ff">3 STAGES / COLLECT CORES / COMBO x8 / CLOUD TOP 3</text>
+<text x="240" y="338" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#ffa4ef">スペース / クリックでスタート ・ 3つのセクターに挑戦</text>
 `,
 );
 writeAsset("screen_title.svg", titleScreen);
 
-const clearScreen = svg(
-  480,
-  360,
-  `
-<rect x="0" y="70" width="480" height="220" fill="#020b12" opacity="0.55"/>
-<rect x="44" y="92" width="392" height="176" rx="16" fill="#03141a" opacity="0.95" stroke="#52ffd0" stroke-width="2.4"/>
-<rect x="44" y="92" width="392" height="176" rx="16" fill="none" stroke="#52ffd0" stroke-width="9" opacity="0.14"/>
-<path d="M58 110 L72 110 M408 110 L422 110 M58 250 L72 250 M408 250 L422 250" stroke="#52ffd0" stroke-width="2" opacity="0.7"/>
-<text x="240" y="142" text-anchor="middle" font-family="'Arial Black', ${SANS}" font-size="33" font-weight="900" letter-spacing="2" fill="#eafffb" stroke="#52ffd0" stroke-width="0.8">CORE STABILIZED</text>
-<text x="240" y="168" text-anchor="middle" font-family="${SANS}" font-size="14" font-weight="bold" letter-spacing="6" fill="#81ffb7">MISSION CLEAR</text>
-<line x1="104" y1="184" x2="376" y2="184" stroke="#1f6a5f" stroke-width="1.2"/>
-<text x="240" y="208" text-anchor="middle" font-family="${SANS}" font-size="12.5" font-weight="bold" letter-spacing="2.4" fill="#bff5ff">24 / 24 CORES SECURED</text>
-<text x="240" y="234" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="bold" letter-spacing="1.2" fill="#eafffb">SPACE / CLICK: RETRY  |  GREEN FLAG: TITLE</text>
-<text x="240" y="252" text-anchor="middle" font-family="${SANS}" font-size="8" letter-spacing="2" fill="#6bd9c4" opacity="0.95">FLUX SYSTEM ONLINE</text>
-<path d="M98 122 L104 130 L98 138 L92 130 Z M382 122 L388 130 L382 138 L376 130 Z" fill="#52ffd0" opacity="0.85"/>
-`,
-);
-writeAsset("screen_clear.svg", clearScreen);
+interface StageInfo {
+  n: number;
+  name: string;
+  accent: string;
+  cardBg: string;
+  cores: number;
+  speed: number;
+}
 
-const gameoverScreen = svg(
-  480,
-  360,
-  `
-<rect x="0" y="70" width="480" height="220" fill="#0c020a" opacity="0.62"/>
-<rect x="44" y="92" width="392" height="176" rx="16" fill="#170414" opacity="0.95" stroke="#ff2bd6" stroke-width="2.4"/>
-<rect x="44" y="92" width="392" height="176" rx="16" fill="none" stroke="#ff2bd6" stroke-width="9" opacity="0.14"/>
-<g opacity="0.6">
-  <rect x="58" y="103" width="38" height="2.4" fill="#ff2bd6"/>
-  <rect x="58" y="109" width="22" height="2" fill="#22e6ff"/>
-  <rect x="392" y="251" width="32" height="2.4" fill="#ff2bd6"/>
-  <rect x="402" y="257" width="22" height="2" fill="#22e6ff"/>
+const STAGE_INFOS: StageInfo[] = [
+  { n: 1, name: "NEON DISTRICT", accent: "#22e6ff", cardBg: "#07142c", cores: 32, speed: 1 },
+  { n: 2, name: "EMERALD CIRCUIT", accent: "#52ffd0", cardBg: "#061d18", cores: 40, speed: 2 },
+  { n: 3, name: "VOID CORE", accent: "#d7a6ff", cardBg: "#160b2a", cores: 48, speed: 3 },
+];
+
+function selectScreen(selected: number): string {
+  const cards = STAGE_INFOS.map((st, i) => {
+    const y = 84 + i * 74;
+    const isSel = st.n === selected;
+    const textOpacity = isSel ? "1" : "0.58";
+    const cardFill = isSel ? st.cardBg : "#060b18";
+    const stroke = isSel ? st.accent : "#22335f";
+    const strokeWidth = isSel ? "2.4" : "1.2";
+    const glow =
+      isSel
+        ? `<rect x="60" y="${y}" width="360" height="66" rx="12" fill="none" stroke="${st.accent}" stroke-width="9" opacity="0.16"/>`
+        : "";
+    return `
+${glow}
+<rect x="60" y="${y}" width="360" height="66" rx="12" fill="${cardFill}" opacity="0.94" stroke="${stroke}" stroke-width="${strokeWidth}"/>
+<g opacity="${textOpacity}">
+  <text x="86" y="${y + 42}" text-anchor="middle" font-family="'Arial Black', ${SANS}" font-size="24" font-weight="900" fill="${st.accent}">0${st.n}</text>
+  <text x="120" y="${y + 22}" font-family="${SANS}" font-size="8.8" font-weight="bold" letter-spacing="2" fill="${st.accent}">STAGE 0${st.n}</text>
+  <text x="120" y="${y + 42}" font-family="'Arial Black', ${SANS}" font-size="16" font-weight="900" letter-spacing="1" fill="${isSel ? "#f4fdff" : "#a9bce0"}">${st.name}</text>
+  <text x="120" y="${y + 57}" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="0.7" fill="#b7c8e8">COLLECT ${st.cores} CORES  /  SPEED ${st.speed}/3  /  CLOUD TOP 3</text>
 </g>
-<text x="240" y="144" text-anchor="middle" font-family="'Arial Black', ${SANS}" font-size="39" font-weight="900" font-style="italic" letter-spacing="3" fill="#ffeaf8" stroke="#ff2bd6" stroke-width="1">SIGNAL LOST</text>
-<text x="240" y="170" text-anchor="middle" font-family="${SANS}" font-size="14" font-weight="bold" letter-spacing="6" fill="#ff7bda">GAME OVER</text>
-<line x1="104" y1="184" x2="376" y2="184" stroke="#6a1f5a" stroke-width="1.2"/>
-<text x="240" y="208" text-anchor="middle" font-family="${SANS}" font-size="12" font-weight="bold" letter-spacing="2.2" fill="#ffc7f3">CORE SYNC INTERRUPTED</text>
-<text x="240" y="234" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="bold" letter-spacing="1.2" fill="#fff1fb">SPACE / CLICK: RETRY  |  GREEN FLAG: TITLE</text>
-<text x="240" y="252" text-anchor="middle" font-family="${SANS}" font-size="8" letter-spacing="2" fill="#ff9be8" opacity="0.95">RECONNECTING TO GRID</text>
+${isSel ? `<text x="406" y="${y + 25}" text-anchor="end" font-family="${SANS}" font-size="8.8" font-weight="bold" letter-spacing="1.4" fill="${st.accent}">SELECTED</text>` : ""}
+`;
+  }).join("");
+  return svg(
+    480,
+    360,
+    `
+<defs>
+  <linearGradient id="sfade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#04030d"/>
+    <stop offset="0.55" stop-color="#090820"/>
+    <stop offset="1" stop-color="#04030d"/>
+  </linearGradient>
+</defs>
+<rect width="480" height="360" fill="url(#sfade)" opacity="0.9"/>
+<circle cx="388" cy="84" r="130" fill="#22e6ff" opacity="0.08"/>
+<circle cx="86" cy="292" r="140" fill="#ff2bd6" opacity="0.08"/>
+<path d="M16 26 L16 12 L30 12 M464 26 L464 12 L450 12 M16 334 L16 348 L30 348 M464 334 L464 348 L450 348" fill="none" stroke="#22e6ff" stroke-width="2" opacity="0.7"/>
+<text x="240" y="26" text-anchor="middle" font-family="${SANS}" font-size="9" font-weight="bold" letter-spacing="3" fill="#63a9ff" opacity="0.9">NEON FLUX // SECTOR TERMINAL</text>
+<text x="240" y="63" text-anchor="middle" font-family="'Arial Black', ${SANS}" font-size="28" font-weight="900" letter-spacing="4.5" fill="#f4fdff" stroke="#22e6ff" stroke-width="0.8">SELECT SECTOR</text>
+${cards}
+<text x="240" y="326" text-anchor="middle" font-family="${SANS}" font-size="9.8" font-weight="bold" letter-spacing="0.6" fill="#eafcff">LEFT / RIGHT / A D / CLICK SIDES: SELECT  |  SPACE / CLICK CENTER: LAUNCH</text>
+<text x="240" y="344" text-anchor="middle" font-family="${SANS}" font-size="8" letter-spacing="1.4" fill="#6f8fc8">CLOUD TOP 3 RANKS SYNC ON SCRATCH ONLINE</text>
 `,
-);
-writeAsset("screen_gameover.svg", gameoverScreen);
+  );
+}
+for (const st of STAGE_INFOS) {
+  writeAsset(`screen_select_${st.n}.svg`, selectScreen(st.n));
+}
+
+function endScreenSvg(kind: "clear" | "clear_final" | "gameover"): string {
+  const isOver = kind === "gameover";
+  const isFinal = kind === "clear_final";
+  const accent = isOver ? "#ff2bd6" : "#52ffd0";
+  const panelFill = isOver ? "#170414" : isFinal ? "#04141a" : "#03141a";
+  const titleColor = isOver ? "#ffeaf8" : "#eafffb";
+  const subtitle = isOver ? "GAME OVER" : isFinal ? "GRID MASTER" : "MISSION CLEAR";
+  const title = isOver ? "SIGNAL LOST" : isFinal ? "ALL STAGES CLEAR" : "CORE STABILIZED";
+  const controls = isOver
+    ? "SPACE / CLICK: RETRY  |  GREEN FLAG: TITLE"
+    : isFinal
+      ? "SPACE / CLICK: STAGE SELECT  |  GREEN FLAG: TITLE"
+      : "SPACE / CLICK: NEXT STAGE  |  GREEN FLAG: TITLE";
+  const sublabel = isOver
+    ? "CORE SYNC INTERRUPTED // CLOUD RANK UPDATED"
+    : isFinal
+      ? "FLUX NETWORK SECURED // 3 OF 3 STAGES"
+      : "FLUX SYSTEM ONLINE // STAGE CLEAR";
+  const titleSize = isOver ? 32 : isFinal ? 29 : 30;
+  const rows = [181, 203, 225];
+  const rowLabels = ["1ST", "2ND", "3RD"];
+  const rankMarkup = rows
+    .map(
+      (ry, i) =>
+        `<text x="220" y="${ry + 4}" text-anchor="end" font-family="${SANS}" font-size="9.5" font-weight="bold" letter-spacing="1.2" fill="${isOver ? "#ffb7e8" : "#9be8d8"}">${rowLabels[i]}</text>`,
+    )
+    .join("");
+  const glitches = isOver
+    ? `<g opacity="0.55">
+  <rect x="56" y="98" width="30" height="2.2" fill="#ff2bd6"/>
+  <rect x="56" y="104" width="18" height="1.8" fill="#22e6ff"/>
+  <rect x="394" y="98" width="30" height="2.2" fill="#ff2bd6"/>
+  <rect x="404" y="104" width="18" height="1.8" fill="#22e6ff"/>
+</g>`
+    : `<path d="M90 106 L96 114 L90 122 L84 114 Z M390 106 L396 114 L390 122 L384 114 Z" fill="${accent}" opacity="0.85"/>`;
+  return svg(
+    480,
+    360,
+    `
+<rect x="0" y="70" width="480" height="220" fill="${isOver ? "#0c020a" : "#020b12"}" opacity="0.62"/>
+<rect x="44" y="78" width="392" height="204" rx="16" fill="${panelFill}" opacity="0.95" stroke="${accent}" stroke-width="2.4"/>
+<rect x="44" y="78" width="392" height="204" rx="16" fill="none" stroke="${accent}" stroke-width="9" opacity="0.14"/>
+${glitches}
+<text x="240" y="114" text-anchor="middle" font-family="'Arial Black', ${SANS}" font-size="${titleSize}" font-weight="900" ${isOver ? 'font-style="italic" letter-spacing="2.4"' : 'letter-spacing="1.6"'} fill="${titleColor}" stroke="${accent}" stroke-width="0.8">${title}</text>
+<text x="240" y="136" text-anchor="middle" font-family="${SANS}" font-size="12.5" font-weight="bold" letter-spacing="5.5" fill="${isOver ? "#ff7bda" : "#81ffb7"}">${subtitle}</text>
+<line x1="104" y1="148" x2="376" y2="148" stroke="${isOver ? "#6a1f5a" : "#1f6a5f"}" stroke-width="1.2"/>
+<text x="240" y="163" text-anchor="middle" font-family="${SANS}" font-size="8.4" font-weight="bold" letter-spacing="2.2" fill="${isOver ? "#ff9be8" : "#7de8d0"}">TOP SCORES // CLOUD</text>
+${rankMarkup}
+<text x="240" y="254" text-anchor="middle" font-family="${SANS}" font-size="10.5" font-weight="bold" letter-spacing="0.9" fill="${isOver ? "#fff1fb" : "#eafffb"}">${controls}</text>
+<text x="240" y="270" text-anchor="middle" font-family="${SANS}" font-size="7.6" letter-spacing="1.4" fill="${isOver ? "#ff9be8" : "#6bd9c4"}" opacity="0.95">${sublabel}</text>
+`,
+  );
+}
+writeAsset("screen_clear.svg", endScreenSvg("clear"));
+writeAsset("screen_clear_final.svg", endScreenSvg("clear_final"));
+writeAsset("screen_gameover.svg", endScreenSvg("gameover"));
 
 writeAsset("flash_white.svg", svg(480, 360, `<rect width="480" height="360" fill="#ffffff"/>`));
 
@@ -494,6 +639,20 @@ function noise(): number {
 }
 
 // --- SFX ---
+{
+  const buf = createBuffer(0.14);
+  [93, 100].forEach((n, i) => {
+    const freq = midi(n);
+    const s = synth(
+      0.08,
+      (t) => triangle(freq)(t) * 0.55 + square(freq, 0.25)(t) * 0.2,
+      envPluck(0.002, 20),
+    );
+    buf.add(i * 0.045, s);
+  });
+  writeWav("select.wav", buf.data, 0.68);
+}
+
 {
   const dur = 0.16;
   const samples = synth(

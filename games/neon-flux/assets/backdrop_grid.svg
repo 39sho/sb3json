@@ -27,7 +27,7 @@
 <text x="14" y="12" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#72f4ff" opacity="0.9">SCORE</text>
 <text x="295" y="12" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ff8bea" opacity="0.9">COMBO</text>
 <text x="466" y="12" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#ff8bea" opacity="0.9">LIVES</text>
-<text x="48" y="314" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#7df9ff" opacity="0.9">CORE SYNC</text>
+<text x="48" y="314" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="1.8" fill="#72f4ff" opacity="0.9">CORE SYNC</text>
 <text x="432" y="314" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="#a9b8ff" opacity="0.9">SPACE / UP / DOWN / CLICK = FLIP</text>
 <rect x="44" y="325" width="392" height="14" rx="7" fill="#0a0f2c" stroke="#1d2a55" stroke-width="1"/>
 </svg>
