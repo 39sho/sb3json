@@ -15,6 +15,7 @@ import {
   type BlockShape,
 } from "./catalog/types.ts";
 import { hasErrors, type Diagnostic } from "./errors.ts";
+import { parseProcedureDefinitionBlock, type ProcedureSignature } from "./procedures.ts";
 import type { Block, Project } from "./schema/index.ts";
 import { ProjectScope, type TargetScope } from "./scope.ts";
 import { buildSb3 } from "./sb3.ts";
@@ -172,6 +173,7 @@ class TargetSerializer {
   private readonly catalog: Catalog;
   private readonly scope: ProjectScope;
   private readonly targetScope: TargetScope;
+  private procedures = new Map<string, ProcedureSignature>();
 
   constructor(catalog: Catalog, scope: ProjectScope, targetScope: TargetScope) {
     this.catalog = catalog;
@@ -184,6 +186,12 @@ class TargetSerializer {
   }
 
   serializeBlocks(scripts: readonly Block[]): Record<string, SerializedBlock> {
+    this.procedures = new Map();
+    for (const script of scripts) {
+      if (script.op !== "procedures_definition") continue;
+      const parsed = parseProcedureDefinitionBlock(script);
+      if (parsed.signature) this.procedures.set(parsed.signature.proccode, parsed.signature);
+    }
     for (let i = 0; i < scripts.length; i++) {
       const root = scripts[i]!;
       const id = this.allocId();
@@ -220,6 +228,12 @@ class TargetSerializer {
     const spec = this.catalog.blocks.get(block.op);
     if (!spec) {
       throw new Error(`catalog missing opcode: ${block.op}`);
+    }
+    if (spec.special === "procedure_definition") {
+      return this.compileProcedureDefinition(block, id, parentId);
+    }
+    if (spec.special === "procedure_call") {
+      return this.compileProcedureCall(block, id, parentId);
     }
     const inputs: Record<string, unknown[]> = {};
     const fields: Record<string, unknown[]> = {};
@@ -261,6 +275,118 @@ class TargetSerializer {
       };
     }
     return node;
+  }
+
+  private compileProcedureDefinition(
+    block: Block,
+    id: string,
+    parentId: string | null,
+  ): SerializedBlock {
+    const parsed = parseProcedureDefinitionBlock(block);
+    const sig = parsed.signature;
+    if (!sig) {
+      throw new Error(`invalid procedure definition: ${JSON.stringify(parsed.issues)}`);
+    }
+    const protoId = this.allocId();
+    const argShadowIds = sig.argIds.map(() => this.allocId());
+    const protoInputs: Record<string, unknown[]> = {};
+    for (let i = 0; i < sig.argIds.length; i++) {
+      const argId = sig.argIds[i]!;
+      const argShadowId = argShadowIds[i]!;
+      protoInputs[argId] = [1, argShadowId];
+      this.blocks[argShadowId] = {
+        opcode:
+          sig.argTypes[i] === "b"
+            ? "argument_reporter_boolean"
+            : "argument_reporter_string_number",
+        next: null,
+        parent: protoId,
+        inputs: {},
+        fields: { VALUE: [sig.argNames[i]!] },
+        shadow: true,
+        topLevel: false,
+      };
+    }
+    this.blocks[protoId] = {
+      opcode: "procedures_prototype",
+      next: null,
+      parent: id,
+      inputs: protoInputs,
+      fields: {},
+      shadow: true,
+      topLevel: false,
+      mutation: {
+        tagName: "mutation",
+        children: [],
+        proccode: sig.proccode,
+        argumentids: JSON.stringify(sig.argIds),
+        argumentnames: JSON.stringify(sig.argNames),
+        argumentdefaults: JSON.stringify(sig.argDefaults),
+        warp: sig.warp ? "true" : "false",
+      },
+    };
+    return {
+      opcode: "procedures_definition",
+      next: null,
+      parent: parentId,
+      inputs: { custom_block: [1, protoId] },
+      fields: {},
+      shadow: false,
+      topLevel: false,
+    };
+  }
+
+  private compileProcedureCall(
+    block: Block,
+    id: string,
+    parentId: string | null,
+  ): SerializedBlock {
+    const proccode = typeof block.PROCCODE === "string" ? block.PROCCODE : "";
+    const sig = this.procedures.get(proccode);
+    if (!sig) throw new Error(`undefined procedure: ${proccode}`);
+    const args = Array.isArray(block.ARGS) ? block.ARGS : [];
+    const inputs: Record<string, unknown[]> = {};
+    for (let i = 0; i < sig.argIds.length; i++) {
+      const argId = sig.argIds[i]!;
+      const type = sig.argTypes[i]!;
+      const value = args[i];
+      if (type === "b") {
+        const reporter = this.serializeReporter(value, id);
+        inputs[argId] = [2, reporter.value];
+      } else if (type === "n") {
+        if (typeof value === "number") {
+          inputs[argId] = [1, [4, String(value)]];
+        } else if (typeof value === "string") {
+          inputs[argId] = [1, [10, value]];
+        } else {
+          const reporter = this.serializeReporter(value, id);
+          inputs[argId] = [3, reporter.value, [4, "1"]];
+        }
+      } else {
+        if (typeof value === "number" || typeof value === "string") {
+          inputs[argId] = [1, [10, String(value)]];
+        } else {
+          const reporter = this.serializeReporter(value, id);
+          inputs[argId] = [3, reporter.value, [10, ""]];
+        }
+      }
+    }
+    return {
+      opcode: "procedures_call",
+      next: null,
+      parent: parentId,
+      inputs,
+      fields: {},
+      shadow: false,
+      topLevel: false,
+      mutation: {
+        tagName: "mutation",
+        children: [],
+        proccode: sig.proccode,
+        argumentids: JSON.stringify(sig.argIds),
+        warp: sig.warp ? "true" : "false",
+      },
+    };
   }
 
   private serializeInput(input: InputSpec, value: unknown, parentId: string): unknown[] {

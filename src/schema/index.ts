@@ -49,7 +49,9 @@ export const SlotValueSchema: z.ZodType<unknown> = z.lazy(() =>
     VariableRefSchema,
     ListRefSchema,
     BroadcastRefSchema,
-    z.array(BlockSchema),
+    // Arrays are used for stack inputs and for procedure call arguments;
+    // the semantic validator decides which element types each slot accepts.
+    z.array(SlotValueSchema),
     BlockSchema,
   ]),
 );
@@ -67,6 +69,19 @@ export const BlockSchema = z
         description: "このブロックの直後に続くスタック（Scratchのnextチェーン）",
       });
     },
+    // Custom block (procedures) special keys. Only valid on procedures_* blocks.
+    PROCCODE: z.string().optional().meta({
+      description: "カスタムブロックのプロシージャコード（procedures_definition / procedures_call 用）",
+    }),
+    ARG_NAMES: z.array(z.string()).optional().meta({
+      description: "カスタムブロックの引数名（procedures_definition 用、PROCCODE のプレースホルダーと同順）",
+    }),
+    ARGS: z.array(SlotValueSchema).optional().meta({
+      description: "カスタムブロック呼び出しの引数値の配列（procedures_call 用、プレースホルダーと同順）",
+    }),
+    WARP: z.boolean().optional().meta({
+      description: "カスタムブロックを warp（画面更新なし）で実行するか（procedures_definition 用）",
+    }),
   })
   .catchall(SlotValueSchema)
   .meta({ id: "Block", description: "Scratchブロック1個に対応するオブジェクト" });
@@ -128,7 +143,7 @@ export const StageSchema = z
       .meta({ description: "トップレベルのスクリプト（ハットまたは独立スタック）の配列" }),
     currentCostume: z.number().int().nonnegative().optional(),
     volume: z.number().optional(),
-    layerOrder: z.number().int().optional(),
+    layerOrder: z.literal(0).optional(),
     tempo: z.number().optional(),
     videoTransparency: z.number().optional(),
     videoState: z.enum(["on", "off", "on-flipped"]).optional(),
@@ -150,7 +165,7 @@ export const SpriteSchema = z
       .meta({ description: "トップレベルのスクリプト（ハットまたは独立スタック）の配列" }),
     currentCostume: z.number().int().nonnegative().optional(),
     volume: z.number().optional(),
-    layerOrder: z.number().int().optional(),
+    layerOrder: z.number().int().min(1).optional(),
     x: z.number().optional(),
     y: z.number().optional(),
     size: z.number().optional(),

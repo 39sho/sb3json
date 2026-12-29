@@ -64,6 +64,11 @@ export interface BlockSpec {
    */
   mutationRule?: "control_stop";
   /**
+   * Blocks with special source/compile rules (procedures) that bypass the
+   * generic input/field catalog handling.
+   */
+  special?: "procedure_definition" | "procedure_call" | "argument_reporter";
+  /**
    * Optional conditional shape rule. If set, shape depends on a field value
    * (control_stop is a cap except for "other scripts in sprite").
    */
@@ -87,6 +92,11 @@ export interface MenuSpec {
   options?: readonly string[];
   /** Dynamic options derived from the project/target */
   provider?: MenuProvider;
+  /**
+   * Accept any letter case (for menus the VM lowercases at runtime, e.g. EFFECT).
+   * The original value is preserved in project.json.
+   */
+  caseInsensitive?: boolean;
 }
 
 export interface Catalog {

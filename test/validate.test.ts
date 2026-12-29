@@ -251,6 +251,42 @@ test("target and declaration validation", () => {
   assert.ok(hasCode(diagnosticsOf(reserved), "E_RESERVED_NAME"));
 });
 
+test("case-insensitive legacy menu values are accepted while strict ones remain strict", () => {
+  const src = minimalSource();
+  src.extensions = ["pen"];
+  src.targets[1].blocks = [
+    {
+      op: "event_whenflagclicked",
+      next: [
+        { op: "looks_changeeffectby", EFFECT: "ghost", CHANGE: 10 },
+        {
+          op: "data_changevariableby",
+          VARIABLE: { var: "speed" },
+          VALUE: { op: "sensing_current", CURRENTMENU: "year" },
+        },
+        {
+          op: "data_setvariableto",
+          VARIABLE: { var: "speed" },
+          VALUE: { op: "operator_mathop", OPERATOR: "ABS", NUM: -1 },
+        },
+        { op: "sound_seteffectto", EFFECT: "pitch", VALUE: 10 },
+        { op: "control_stop", STOP_OPTION: "other scripts in stage" },
+      ],
+    },
+  ];
+  assert.deepEqual(diagnosticsOf(src), []);
+
+  const strict = minimalSource();
+  strict.targets[1].blocks = [
+    {
+      op: "event_whenflagclicked",
+      next: [{ op: "motion_setrotationstyle", STYLE: "Left-Right" }],
+    },
+  ];
+  const diags = diagnosticsOf(strict);
+  assert.ok(hasCode(diags, "E_MENU_VALUE"));
+});
+
 test("text inputs accept numbers; schema errors are reported with E_SCHEMA", () => {
   const src = minimalSource();
   src.targets[1].blocks = [

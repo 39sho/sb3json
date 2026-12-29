@@ -15,7 +15,15 @@ import {
   type JsonPath,
 } from "./errors.ts";
 import { parseJsonText } from "./parse.ts";
-import { ProjectSchema, type Block, type Project } from "./schema/index.ts";
+import {
+  PROCEDURE_CALL_KEYS,
+  PROCEDURE_DEFINITION_KEYS,
+  parseProcedureDefinitionBlock,
+  type ProcedureArgType,
+  type ProcedureDefinitionParse,
+  type ProcedureSignature,
+} from "./procedures.ts";
+import { ProjectSchema, type Block, type Project, type Target } from "./schema/index.ts";
 import { ProjectScope, type TargetScope } from "./scope.ts";
 
 type ZodIssue = { path: PropertyKey[]; message: string; code?: string };
@@ -222,14 +230,22 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
   }
 
   // Stage global declarations
-  const stage = project.targets.find((t) => t.isStage === true);
-  if (stage) {
+  const stageIndex = project.targets.findIndex((t) => t.isStage === true);
+  const stageTarget = stageIndex >= 0 ? project.targets[stageIndex] : undefined;
+  if (stageTarget && stageTarget.isStage === true) {
+    const stage = stageTarget;
     const seenVars = new Map<string, number>();
     for (let i = 0; i < (stage.variables ?? []).length; i++) {
       const name = stage.variables![i]!.name;
       if (seenVars.has(name)) {
         diagnostics.push(
-          error("E_DUPLICATE_VARIABLE", `変数名が重複しています: ${name}`, ["targets", 0, "variables", i, "name"]),
+          error("E_DUPLICATE_VARIABLE", `変数名が重複しています: ${name}`, [
+            "targets",
+            stageIndex,
+            "variables",
+            i,
+            "name",
+          ]),
         );
       }
       seenVars.set(name, i);
@@ -239,7 +255,13 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
       const name = stage.lists![i]!.name;
       if (seenLists.has(name)) {
         diagnostics.push(
-          error("E_DUPLICATE_LIST", `リスト名が重複しています: ${name}`, ["targets", 0, "lists", i, "name"]),
+          error("E_DUPLICATE_LIST", `リスト名が重複しています: ${name}`, [
+            "targets",
+            stageIndex,
+            "lists",
+            i,
+            "name",
+          ]),
         );
       }
       seenLists.set(name, i);
@@ -249,7 +271,12 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
       const name = stage.broadcasts![i]!;
       if (seenBroadcasts.has(name)) {
         diagnostics.push(
-          error("E_DUPLICATE_BROADCAST", `ブロードキャスト名が重複しています: ${name}`, ["targets", 0, "broadcasts", i]),
+          error("E_DUPLICATE_BROADCAST", `ブロードキャスト名が重複しています: ${name}`, [
+            "targets",
+            stageIndex,
+            "broadcasts",
+            i,
+          ]),
         );
       }
       seenBroadcasts.set(name, i);
@@ -359,9 +386,16 @@ export function validateProject(project: Project, catalog: Catalog): Diagnostic[
   for (let ti = 0; ti < project.targets.length; ti++) {
     const target = project.targets[ti]!;
     const targetScope = scope.targets[ti]!;
+    checker.beginTarget(target, ti);
     const blocks = target.blocks ?? [];
     for (let bi = 0; bi < blocks.length; bi++) {
-      checker.validateBlock(blocks[bi]!, ["targets", ti, "blocks", bi], "top", targetScope);
+      checker.validateBlock(
+        blocks[bi]!,
+        ["targets", ti, "blocks", bi],
+        "top",
+        targetScope,
+        undefined,
+      );
     }
   }
 
@@ -376,6 +410,8 @@ class SemanticChecker {
   private readonly scope: ProjectScope;
   private readonly diagnostics: Diagnostic[];
   private readonly declaredExtensions: Map<string, number>;
+  private procedures = new Map<string, ProcedureSignature>();
+  private definitionResults = new Map<Block, ProcedureDefinitionParse>();
 
   constructor(
     project: Project,
@@ -395,6 +431,34 @@ class SemanticChecker {
     this.diagnostics.push(error(code, message, path));
   }
 
+  /** Pre-scan a target's top-level scripts for procedure definitions. */
+  beginTarget(target: Target, targetIndex: number): void {
+    this.procedures = new Map();
+    this.definitionResults = new Map();
+    const blocks = target.blocks ?? [];
+    for (let bi = 0; bi < blocks.length; bi++) {
+      const block = blocks[bi]!;
+      if (block.op !== "procedures_definition") continue;
+      const basePath: JsonPath = ["targets", targetIndex, "blocks", bi];
+      const parsed = parseProcedureDefinitionBlock(block);
+      this.definitionResults.set(block, parsed);
+      for (const issue of parsed.issues) {
+        this.err(issue.code, issue.message, [...basePath, ...issue.pathSuffix]);
+      }
+      if (parsed.signature) {
+        if (this.procedures.has(parsed.signature.proccode)) {
+          this.err(
+            "E_DUPLICATE_PROCEDURE",
+            `カスタムブロック "${parsed.signature.proccode}" が重複定義されています`,
+            [...basePath, "PROCCODE"],
+          );
+        } else {
+          this.procedures.set(parsed.signature.proccode, parsed.signature);
+        }
+      }
+    }
+  }
+
   private effectiveShape(spec: BlockSpec, block: Block): BlockShape {
     if (!spec.shapeByField) return spec.shape;
     const value = block[spec.shapeByField.field];
@@ -410,7 +474,22 @@ class SemanticChecker {
     return spec ? this.effectiveShape(spec, block) : undefined;
   }
 
-  validateBlock(block: Block, path: JsonPath, ctx: BlockContext, from: TargetScope): BlockShape | undefined {
+  private checkAllowedKeys(block: Block, allowed: readonly string[], path: JsonPath): void {
+    const allowedSet = new Set(allowed);
+    for (const key of Object.keys(block)) {
+      if (!allowedSet.has(key)) {
+        this.err("E_UNKNOWN_SLOT", `${block.op} に存在しないスロットです: ${key}`, [...path, key]);
+      }
+    }
+  }
+
+  validateBlock(
+    block: Block,
+    path: JsonPath,
+    ctx: BlockContext,
+    from: TargetScope,
+    proc: ProcedureSignature | undefined,
+  ): BlockShape | undefined {
     const spec = this.catalog.blocks.get(block.op);
     if (!spec) {
       this.err("E_UNKNOWN_OPCODE", `未知のopcodeです: ${block.op}`, [...path, "op"]);
@@ -437,36 +516,58 @@ class SemanticChecker {
       }
     }
 
-    const inputSpecs = new Map<string, InputSpec>();
-    for (const input of spec.inputs ?? []) inputSpecs.set(input.name, input);
-    const fieldSpecs = new Map<string, FieldSpec>();
-    for (const field of spec.fields ?? []) fieldSpecs.set(field.name, field);
+    let childProc = proc;
+    if (spec.special === "procedure_definition") {
+      this.checkAllowedKeys(block, PROCEDURE_DEFINITION_KEYS, path);
+      let parsed = this.definitionResults.get(block);
+      if (!parsed) {
+        // Nested definitions are not pre-scanned (and are already an error),
+        // but still validate their signature fields here.
+        parsed = parseProcedureDefinitionBlock(block);
+        for (const issue of parsed.issues) {
+          this.err(issue.code, issue.message, [...path, ...issue.pathSuffix]);
+        }
+      }
+      childProc = parsed.signature;
+    } else if (spec.special === "procedure_call") {
+      this.checkAllowedKeys(block, PROCEDURE_CALL_KEYS, path);
+      this.validateProcedureCall(block, path, from, proc);
+    } else {
+      const inputSpecs = new Map<string, InputSpec>();
+      for (const input of spec.inputs ?? []) inputSpecs.set(input.name, input);
+      const fieldSpecs = new Map<string, FieldSpec>();
+      for (const field of spec.fields ?? []) fieldSpecs.set(field.name, field);
 
-    // Unknown slots and slot validation
-    for (const key of Object.keys(block)) {
-      if (key === "op" || key === "next") continue;
-      const input = inputSpecs.get(key);
-      const field = fieldSpecs.get(key);
-      if (!input && !field) {
-        this.err("E_UNKNOWN_SLOT", `${block.op} に存在しないスロットです: ${key}`, [...path, key]);
-        continue;
+      // Unknown slots and slot validation
+      for (const key of Object.keys(block)) {
+        if (key === "op" || key === "next") continue;
+        const input = inputSpecs.get(key);
+        const field = fieldSpecs.get(key);
+        if (!input && !field) {
+          this.err("E_UNKNOWN_SLOT", `${block.op} に存在しないスロットです: ${key}`, [...path, key]);
+          continue;
+        }
+        if (input) {
+          this.validateInput(input, block[key], [...path, key], from, proc);
+        } else if (field) {
+          this.validateField(field, block[key], [...path, key], from);
+        }
       }
-      if (input) {
-        this.validateInput(input, block[key], [...path, key], from);
-      } else if (field) {
-        this.validateField(field, block[key], [...path, key], from);
-      }
-    }
 
-    // Required slots
-    for (const input of spec.inputs ?? []) {
-      if ((input.required ?? true) && block[input.name] === undefined) {
-        this.err("E_MISSING_SLOT", `${block.op} に必須入力 ${input.name} がありません`, [...path, input.name]);
+      // Required slots
+      for (const input of spec.inputs ?? []) {
+        if ((input.required ?? true) && block[input.name] === undefined) {
+          this.err("E_MISSING_SLOT", `${block.op} に必須入力 ${input.name} がありません`, [...path, input.name]);
+        }
       }
-    }
-    for (const field of spec.fields ?? []) {
-      if ((field.required ?? true) && block[field.name] === undefined) {
-        this.err("E_MISSING_SLOT", `${block.op} に必須フィールド ${field.name} がありません`, [...path, field.name]);
+      for (const field of spec.fields ?? []) {
+        if ((field.required ?? true) && block[field.name] === undefined) {
+          this.err("E_MISSING_SLOT", `${block.op} に必須フィールド ${field.name} がありません`, [...path, field.name]);
+        }
+      }
+
+      if (spec.special === "argument_reporter") {
+        this.validateArgumentReporter(block, path, proc);
       }
     }
 
@@ -482,7 +583,13 @@ class SemanticChecker {
         this.err("E_NEXT_NOT_ALLOWED", `${block.op} (${shape}) の後にブロックは続けられません`, [...path, "next"]);
       }
       for (let i = 0; i < block.next.length; i++) {
-        const childShape = this.validateBlock(block.next[i]!, [...path, "next", i], "next", from);
+        const childShape = this.validateBlock(
+          block.next[i]!,
+          [...path, "next", i],
+          "next",
+          from,
+          childProc,
+        );
         if (i < block.next.length - 1 && childShape === "cap") {
           this.err(
             "E_CAP_NOT_LAST",
@@ -496,18 +603,142 @@ class SemanticChecker {
     return shape;
   }
 
-  private validateInput(spec: InputSpec, value: unknown, path: JsonPath, from: TargetScope): void {
+  private validateProcedureCall(
+    block: Block,
+    path: JsonPath,
+    from: TargetScope,
+    proc: ProcedureSignature | undefined,
+  ): void {
+    const proccode = block.PROCCODE;
+    if (typeof proccode !== "string" || proccode.length === 0) {
+      this.err("E_PROCCODE", "PROCCODE（空でない文字列）が必要です", [...path, "PROCCODE"]);
+      return;
+    }
+    const sig = this.procedures.get(proccode);
+    if (!sig) {
+      this.err("E_UNDEFINED_PROCEDURE", `未定義のカスタムブロックです: ${proccode}`, [...path, "PROCCODE"]);
+      return;
+    }
+    const args = block.ARGS;
+    const arity = sig.argTypes.length;
+    if (arity === 0) {
+      if (args !== undefined && (!Array.isArray(args) || args.length !== 0)) {
+        this.err("E_ARG_COUNT", `カスタムブロック "${proccode}" は引数を取りません`, [...path, "ARGS"]);
+      }
+      return;
+    }
+    if (args === undefined) {
+      this.err(
+        "E_MISSING_SLOT",
+        `カスタムブロック "${proccode}" には ${arity} 個の引数（ARGS）が必要です`,
+        [...path, "ARGS"],
+      );
+      return;
+    }
+    if (!Array.isArray(args) || args.length !== arity) {
+      this.err(
+        "E_ARG_COUNT",
+        `カスタムブロック "${proccode}" の引数は ${arity} 個必要です`,
+        [...path, "ARGS"],
+      );
+      return;
+    }
+    for (let i = 0; i < arity; i++) {
+      this.validateProcedureArg(
+        sig.argTypes[i]!,
+        args[i],
+        [...path, "ARGS", i],
+        from,
+        proc,
+        i,
+      );
+    }
+  }
+
+  private validateProcedureArg(
+    type: ProcedureArgType,
+    value: unknown,
+    path: JsonPath,
+    from: TargetScope,
+    proc: ProcedureSignature | undefined,
+    index: number,
+  ): void {
+    if (type === "b") {
+      if (!isBlockValue(value) || this.blockShape(value) !== "boolean") {
+        this.err("E_INPUT_SHAPE", `ARGS[${index}] は boolean レポーターが必要です`, path);
+        if (isBlockValue(value)) this.validateBlock(value, path, "input", from, proc);
+        return;
+      }
+      this.validateBlock(value, path, "input", from, proc);
+      return;
+    }
+    if (typeof value === "string" || typeof value === "number") return;
+    if (isBlockValue(value) || isVariableRef(value) || isListRef(value)) {
+      this.validateReporterValue(
+        value,
+        path,
+        { name: `ARGS[${index}]`, type: "string" },
+        from,
+        proc,
+      );
+      return;
+    }
+    this.err("E_INPUT_SHAPE", `ARGS[${index}] はリテラルまたはレポーターが必要です`, path);
+  }
+
+  private validateArgumentReporter(
+    block: Block,
+    path: JsonPath,
+    proc: ProcedureSignature | undefined,
+  ): void {
+    if (!proc) {
+      this.err(
+        "E_ARG_REPORTER_OUTSIDE_PROCEDURE",
+        `${block.op} はカスタムブロック定義の本体の中でのみ使えます`,
+        path,
+      );
+      return;
+    }
+    if (typeof block.VALUE !== "string") return; // field validation already reported
+    const index = proc.argNames.indexOf(block.VALUE);
+    if (index < 0) {
+      this.err("E_UNDEFINED_ARGUMENT", `未定義の引数です: ${block.VALUE}`, [...path, "VALUE"]);
+      return;
+    }
+    const expectsBoolean = proc.argTypes[index] === "b";
+    const isBooleanReporter = block.op === "argument_reporter_boolean";
+    if (expectsBoolean !== isBooleanReporter) {
+      this.err(
+        "E_ARGUMENT_TYPE",
+        `引数 "${block.VALUE}" には ${expectsBoolean ? "argument_reporter_boolean" : "argument_reporter_string_number"} を使ってください`,
+        [...path, "op"],
+      );
+    }
+  }
+
+  private validateInput(
+    spec: InputSpec,
+    value: unknown,
+    path: JsonPath,
+    from: TargetScope,
+    proc: ProcedureSignature | undefined,
+  ): void {
     if (spec.type === "stack") {
       if (!Array.isArray(value)) {
         this.err("E_INPUT_SHAPE", `${spec.name} はブロック配列（スタック）が必要です`, path);
         return;
       }
       for (let i = 0; i < value.length; i++) {
-        const childShape = this.validateBlock(value[i] as Block, [...path, i], "substack", from);
+        const item = value[i];
+        if (!isBlockValue(item)) {
+          this.err("E_INPUT_SHAPE", `${spec.name} の要素はブロックである必要があります`, [...path, i]);
+          continue;
+        }
+        const childShape = this.validateBlock(item, [...path, i], "substack", from, proc);
         if (i < value.length - 1 && childShape === "cap") {
           this.err(
             "E_CAP_NOT_LAST",
-            `cap ブロックの後に別のブロックは続けられません: ${(value[i] as Block).op}`,
+            `cap ブロックの後に別のブロックは続けられません: ${item.op}`,
             [...path, i],
           );
         }
@@ -518,10 +749,10 @@ class SemanticChecker {
     if (spec.type === "boolean") {
       if (!isBlockValue(value) || this.blockShape(value) !== "boolean") {
         this.err("E_INPUT_SHAPE", `${spec.name} は boolean レポーターが必要です`, path);
-        if (isBlockValue(value)) this.validateBlock(value, path, "input", from);
+        if (isBlockValue(value)) this.validateBlock(value, path, "input", from, proc);
         return;
       }
-      this.validateBlock(value, path, "input", from);
+      this.validateBlock(value, path, "input", from, proc);
       return;
     }
 
@@ -530,7 +761,7 @@ class SemanticChecker {
         this.resolveBroadcast(value.broadcast, [...path, "broadcast"]);
         return;
       }
-      this.validateReporterValue(value, path, spec, from);
+      this.validateReporterValue(value, path, spec, from, proc);
       return;
     }
 
@@ -540,7 +771,7 @@ class SemanticChecker {
         return;
       }
       if (isBlockValue(value) || isVariableRef(value) || isListRef(value)) {
-        this.validateReporterValue(value, path, spec, from);
+        this.validateReporterValue(value, path, spec, from, proc);
         return;
       }
       this.err("E_INPUT_SHAPE", `${spec.name} はメニュー値（文字列）またはレポーターが必要です`, path);
@@ -551,7 +782,7 @@ class SemanticChecker {
       // Scratch's text shadow accepts numbers too; the compiler stringifies them.
       if (typeof value === "string" || typeof value === "number") return;
       if (isBlockValue(value) || isVariableRef(value) || isListRef(value)) {
-        this.validateReporterValue(value, path, spec, from);
+        this.validateReporterValue(value, path, spec, from, proc);
         return;
       }
       this.err("E_INPUT_SHAPE", `${spec.name} は文字列/数値リテラルまたはレポーターが必要です`, path);
@@ -566,7 +797,7 @@ class SemanticChecker {
         return;
       }
       if (isBlockValue(value) || isVariableRef(value) || isListRef(value)) {
-        this.validateReporterValue(value, path, spec, from);
+        this.validateReporterValue(value, path, spec, from, proc);
         return;
       }
       this.err("E_INPUT_SHAPE", `${spec.name} は色リテラルまたはレポーターが必要です`, path);
@@ -578,7 +809,7 @@ class SemanticChecker {
       return;
     }
     if (isBlockValue(value) || isVariableRef(value) || isListRef(value)) {
-      this.validateReporterValue(value, path, spec, from);
+      this.validateReporterValue(value, path, spec, from, proc);
       return;
     }
     this.err("E_INPUT_SHAPE", `${spec.name} は数値リテラルまたはレポーターが必要です`, path);
@@ -590,6 +821,7 @@ class SemanticChecker {
     path: JsonPath,
     spec: InputSpec,
     from: TargetScope,
+    proc: ProcedureSignature | undefined,
   ): void {
     if (isVariableRef(value)) {
       if (!this.scope.resolveVariable(from, value.var)) {
@@ -607,15 +839,15 @@ class SemanticChecker {
       const shape = this.blockShape(value);
       if (shape === "boolean") {
         this.err("E_INPUT_SHAPE", `${spec.name} に boolean レポーターは入れられません`, path);
-        this.validateBlock(value, path, "input", from);
+        this.validateBlock(value, path, "input", from, proc);
         return;
       }
       if (shape === "stack" || shape === "cap" || shape === "hat") {
         this.err("E_INPUT_SHAPE", `${spec.name} には文ブロックを入れられません`, path);
-        this.validateBlock(value, path, "input", from);
+        this.validateBlock(value, path, "input", from, proc);
         return;
       }
-      this.validateBlock(value, path, "input", from);
+      this.validateBlock(value, path, "input", from, proc);
       return;
     }
     this.err("E_INPUT_SHAPE", `${spec.name} に不正な値が入っています`, path);
@@ -685,7 +917,10 @@ class SemanticChecker {
     const menu = this.catalog.menus.get(menuId);
     if (!menu) return;
     const values = menuValues(menu, this.scope, from);
-    if (!values.includes(value)) {
+    const found = menu.caseInsensitive
+      ? values.some((v) => v.toLowerCase() === value.toLowerCase())
+      : values.includes(value);
+    if (!found) {
       this.err(
         "E_MENU_VALUE",
         `${slotName} の値 "${value}" はメニュー "${menuId}" の選択肢にありません`,

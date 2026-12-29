@@ -3,8 +3,13 @@ import scratchParser from "scratch-parser";
 
 export const PROJECT_JSON = "project.json";
 
-/** Fixed timestamp for reproducible .sb3 archives (ZIP epoch). */
-const FIXED_MTIME = new Date(Date.UTC(1980, 0, 1, 0, 0, 0));
+/**
+ * Fixed local-time timestamp for reproducible .sb3 archives.
+ * Using local-time components keeps the DOS date identical in every timezone
+ * (Date.UTC(1980, 0, 1) would fall into 1979 in negative UTC offsets and make
+ * fflate throw "date not in range 1980-2099").
+ */
+const FIXED_MTIME = new Date(2000, 0, 1, 0, 0, 0);
 
 export interface ScratchParserResult {
   project: Record<string, unknown>;

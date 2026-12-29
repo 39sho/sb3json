@@ -301,4 +301,34 @@ test("decompiler reports unsupported or incomplete projects", () => {
     () => decompileSb3(buildSb3(withReporter as unknown as Record<string, unknown>, assetMap), catalog),
     /トップレベルのレポーターは v0 未対応/,
   );
+
+  // Unreachable non-shadow block (would silently be dropped otherwise)
+  const withOrphan = JSON.parse(JSON.stringify(projectJson)) as SerializedProject;
+  withOrphan.targets[1]!.blocks.orphan = {
+    opcode: "motion_movesteps",
+    next: null,
+    parent: "does-not-exist",
+    inputs: { STEPS: [1, [4, "10"]] },
+    fields: {},
+    shadow: false,
+    topLevel: false,
+  };
+  assert.throws(
+    () => decompileSb3(buildSb3(withOrphan as unknown as Record<string, unknown>, assetMap), catalog),
+    /未接続のブロックがあります/,
+  );
+
+  // Sprite-level broadcasts are not representable in v0 source
+  const withSpriteBroadcast = JSON.parse(JSON.stringify(projectJson)) as SerializedProject;
+  (withSpriteBroadcast.targets[1] as unknown as { broadcasts: Record<string, string> }).broadcasts = {
+    m9: "oops",
+  };
+  assert.throws(
+    () =>
+      decompileSb3(
+        buildSb3(withSpriteBroadcast as unknown as Record<string, unknown>, assetMap),
+        catalog,
+      ),
+    /スプライトの broadcasts は v0 未対応/,
+  );
 });

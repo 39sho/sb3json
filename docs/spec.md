@@ -41,7 +41,8 @@ v0 の 4 項目はすべて実装済みで、`npm test` により自動検証さ
 - **ファイル構成**: 1 ファイル = 1 プロジェクト（`.sb3.json`）。`targets` 配列に Stage と Sprite を含める。
 - **ブロック記法**: `op` は Scratch の opcode そのまま、入力/フィールド名も `project.json` と同じ名前を
   ブロックオブジェクトの直下のキーに置く（例: `{"op":"motion_movesteps","STEPS":10}`）。
-- **カスタムブロック（mutations）**: v0 では対象外（v0.1 以降）。`procedures_*` は未対応。
+- **カスタムブロック（mutations）**: 対応する。`procedures_definition` / `procedures_call` と
+  `argument_reporter_*` を DSL で書き、prototype shadow ブロック・引数 shadow・mutation はコンパイラが生成する。
 - **拡張機能**: 対応する。トップレベル `extensions` で宣言し、拡張ブロックの opcode を使用できる。
   v0 では `pen` を最初の対応拡張としてカタログに持つ（他拡張はカタログ追加で拡張）。
 - **アセット**: ソースファイルからの相対パス参照。コンパイラが読み込んで md5 を計算し zip に格納する。
@@ -120,7 +121,7 @@ Stage と Sprite は `isStage` で判別する。
 | `blocks` | | `[]` | トップレベルブロック（スクリプト）の配列 |
 | `currentCostume` | | `0` | 表示中のコスチューム番号 |
 | `volume` | | `100` | 音量 |
-| `layerOrder` | | Stage=0, Sprite=配列順(1..) | レイヤー順 |
+| `layerOrder` | | Stage=0, Sprite=配列順(1..) | レイヤー順（Stage は `0` のみ、Sprite は `1` 以上の整数） |
 
 Stage 固有:
 
@@ -221,7 +222,7 @@ C ブロックと変数の例:
 | `{ "list": "name" }` | リスト参照（`data_listcontents` レポーター） | `"VALUE": { "list": "items" }` |
 | `{ "broadcast": "name" }` | ブロードキャスト参照（ID を解決） | `"BROADCAST_INPUT": { "broadcast": "go" }` |
 | `{ "op": "...", ... }` | ネストした reporter / boolean / stack ブロック | `"NUM1": { "op": "operator_add", "NUM1": 1, "NUM2": 2 }` |
-| `Block[]` | スタック入力（`SUBSTACK` / `SUBSTACK2`） | `"SUBSTACK": [ ... ]` |
+| `SlotValue[]` | スタック入力（要素はブロックのみ）または `procedures_call` の `ARGS` | `"SUBSTACK": [ ... ]` |
 
 補足:
 
@@ -240,7 +241,43 @@ C ブロックと変数の例:
 - `data_variable` / `data_listcontents` を明示ブロックとして書いてもよいが、コンパイル時は
   primitive へ正規化し、逆コンパイルは `{ "var": ... }` / `{ "list": ... }` を出力する。
 - `control_stop` の mutation（`hasnext`）は `STOP_OPTION` からコンパイラが生成する
-  （`"other scripts in sprite"` は stack、それ以外は cap）。
+  （`"other scripts in sprite"` / legacy `"other scripts in stage"` は stack、それ以外は cap）。
+- カスタムブロック（プロシージャ）:
+
+```json
+{
+  "op": "procedures_definition",
+  "PROCCODE": "add %s",
+  "ARG_NAMES": ["n"],
+  "WARP": false,
+  "next": [
+    {
+      "op": "data_changevariableby",
+      "VARIABLE": { "var": "score" },
+      "VALUE": { "op": "argument_reporter_string_number", "VALUE": "n" }
+    }
+  ]
+}
+```
+
+```json
+{ "op": "procedures_call", "PROCCODE": "add %s", "ARGS": [5] }
+```
+
+  - `PROCCODE`（必須・空不可）: Scratch のプロシージャコード。`%s`（数値/文字列）、`%n`（数値・legacy）、
+    `%b`（真偽値）が引数プレースホルダー。`ARG_NAMES` はプレースホルダーと同数・同順の非空文字列配列で、
+    定義内で一意。`ARG_NAMES` を省略できるのは引数 0 個のときだけ。
+  - `WARP`（任意・既定 false）: true で warp（画面更新なし）実行。
+  - `ARGS`（引数があるとき必須）: プレースホルダーと同順の引数値配列。`%b` には boolean レポーター必須、
+    それ以外は文字列/数値リテラルまたはレポーター（boolean 以外）。引数 0 個の呼び出しでは `ARGS` を省略
+    （または空配列）。
+  - 引数レポーター: `argument_reporter_string_number`（`%s`/`%n` 用）と `argument_reporter_boolean`（`%b` 用）。
+    どちらもフィールド `VALUE` に引数名を書く。カスタムブロック定義の本体（入れ子のスタック・レポーター・
+    呼び出し引数を含む）の中でのみ使え、参照する引数はその定義のものに限る。
+  - コンパイラが `procedures_prototype` shadow、プロトタイプ入力の引数 shadow レポーター、
+    `mutation`（`proccode` / `argumentids` / `argumentnames` / `argumentdefaults` / `warp`）を生成する。
+    引数 ID は `a1`, `a2`, ... の決定的な値。既定値は `%b` は `"false"`、それ以外は `""`。
+  - 定義はターゲット内で `PROCCODE` が一意。呼び出しは同じターゲットの定義を参照する。
 
 ### 3.5 正準形（逆コンパイル出力）
 
@@ -257,6 +294,12 @@ C ブロックと変数の例:
 - 占有された shadow（reporter が差し込まれた入力の下の shadow）は DSL に表現しない。
 - 参照レポーターは `{ "var": "名前" }` / `{ "list": "名前" }` / `{ "broadcast": "名前" }` の正準形で出力する
   （`data_variable` 等の明示ブロックで書かれていても正準形へ正規化する）。
+- カスタムブロック定義は `PROCCODE`、引数があれば `ARG_NAMES`、`WARP` が true のときだけ `WARP: true` を出力する。
+  呼び出しは `PROCCODE` と、引数があれば `ARGS` を出力する（0 引数では `ARGS` を省略）。
+  `procedures_prototype` や引数 shadow は DSL に出力しない。
+  テキスト/数値引数のリテラルは shadow 種別に応じて正準化される（`%s` の数値リテラルは文字列になる）。
+- 大文字小文字を VM が区別しないフィールド（例: `EFFECT`, `CURRENTMENU`, `OPERATOR`,
+  `WHENGREATERTHANMENU`）は元の値をそのまま出力し、再検証では大文字小文字を無視して照合する。
 - アセット参照は `assets/<md5ext>` に統一。
 
 ## 4. ブロックカタログと意味検証
@@ -272,10 +315,15 @@ C ブロックと変数の例:
 - メニュー定義: 固定値リスト、または動的（コスチューム名、背景名、音名、スプライト名、変数名など）
 - `shapeByField` / `mutationRule`: `control_stop` の形状と mutation 生成
 
-実データは `src/catalog/generated.ts`（標準コア 153 ブロック + `pen` 拡張 14 ブロック、30 メニュー）。
+実データは `src/catalog/generated.ts`（標準コア 140 ブロック + `pen` 拡張 13 ブロック）に、
+`src/catalog/procedures.ts`（カスタムブロック用 4 ブロック: `procedures_definition`, `procedures_call`,
+`argument_reporter_string_number`, `argument_reporter_boolean`）を加えた計 157 ブロック、30 メニュー。
 legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300 の定義から抽出・検証した。
 `pen_menu_colorParam` のフィールド名が `colorParam` である点や、`sensing_current` に
 `sensing_currentmenu` が存在しない点などの落とし穴を反映している。
+VM が小文字化して比較するメニュー（`EFFECT` 系, `CURRENTMENU`, `OPERATOR`, `WHENGREATERTHANMENU`）は
+`caseInsensitive` として大文字小文字の両方を受け付け、`control_stop` は legacy の
+`"other scripts in stage"` も受け付ける。
 
 ### 4.2 意味検証でエラーにするもの
 
@@ -295,6 +343,14 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
   - トップレベル以外のブロックに `next` を書いている（`E_NESTED_NEXT`）。
   - スタック配列の途中に cap ブロック（`control_forever` や `control_stop` の all/this script など）がある（`E_CAP_NOT_LAST`）。
   - ハットブロックがスタックの途中にある（`E_NESTED_HAT`）。
+- カスタムブロック:
+  - `PROCCODE` の欠落・空（`E_PROCCODE`）、`ARG_NAMES` の型/空/重複（`E_ARG_NAMES`, `E_DUPLICATE_ARGUMENT`）、
+    プレースホルダー数と `ARG_NAMES` 数の不一致（`E_ARG_ARITY`）、`WARP` の型（`E_WARP`）。
+  - 同一ターゲット内の `PROCCODE` 重複定義（`E_DUPLICATE_PROCEDURE`）。
+  - 未定義プロシージャの呼び出し（`E_UNDEFINED_PROCEDURE`）、引数の個数不足/超過（`E_MISSING_SLOT` / `E_ARG_COUNT`）、
+    引数の型不一致（`E_INPUT_SHAPE`）。
+  - プロシージャ本体の外での引数レポーター（`E_ARG_REPORTER_OUTSIDE_PROCEDURE`）、未定義引数（`E_UNDEFINED_ARGUMENT`）、
+    引数型とレポーター種別の不一致（`E_ARGUMENT_TYPE`）。
 - アセット（コンパイル時）: ファイルが存在しない、拡張子・形式が未対応、名前重複。
 - 診断コードは概ね `E_JSON_SYNTAX`, `E_SCHEMA`, `E_UNKNOWN_OPCODE`, `E_UNKNOWN_SLOT`,
   `E_MISSING_SLOT`, `E_INPUT_SHAPE`, `E_INPUT_VALUE`, `E_FIELD_SHAPE`, `E_FIELD_VALUE`,
@@ -319,7 +375,9 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
 - リスト ID: `l1`, `l2`, ...（同様にリスト名の昇順）
 - ブロードキャスト ID: `m1`, `m2`, ...（Stage のブロードキャスト名の昇順）
 - ブロック ID: ターゲットごとに `b1`, `b2`, ...（ソースのブロック木を深さ優先で走査した順。
-  生成されるメニュー shadow ブロックも同じ採番に含める）
+  生成されるメニュー shadow ブロック、`procedures_prototype` shadow、その引数 shadow も同じ採番に含める）
+- カスタムブロックの引数 ID: 定義ごとに `a1`, `a2`, ...（`procedures_prototype` と `procedures_call` の
+  mutation・call 入力キーで共有する）
 - 宣言を名前順に正準化してから ID を振るため、逆コンパイル正準形→再コンパイルで同じ ID に戻る。
 - すべての ID はソースが同じなら毎回同じ値になる（決定的）。逆コンパイルは ID に依存しない。
 - トップレベルブロックの配置: 4 列グリッド（`x = 40 + col * 450`, `y = 40 + row * 450`）。
@@ -345,6 +403,16 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
   （4: math_number, 5: positive_number, 6: whole_number, 7: integer, 8: angle, 9: colour, 10: text）。
   占有された shadow の既定値はカタログの Scratch 既定値を使う。
 - `control_stop` は `mutation: { tagName: "mutation", children: [], hasnext: "true"|"false" }` を生成。
+- カスタムブロック:
+  - `procedures_definition` は `inputs.custom_block: [1, protoId]` で `procedures_prototype` shadow を参照。
+  - `procedures_prototype` は `shadow: true`, `parent: 定義ID`, `inputs: { argId: [1, argShadowId] }`、
+    `mutation: { tagName: "mutation", children: [], proccode, argumentids: JSON文字列, argumentnames: JSON文字列,
+    argumentdefaults: JSON文字列, warp: "true"|"false" }`。
+  - 引数 shadow は `argument_reporter_string_number` / `argument_reporter_boolean`（`fields.VALUE: [引数名]`）。
+  - `procedures_call` は `inputs[argId]` に各引数（`%b` は `[2, reporter]`、`%n` は `math_number` = 4、
+    `%s` は `text` = 10 の shadow と reporter）を持ち、
+    `mutation: { tagName: "mutation", children: [], proccode, argumentids: JSON文字列, warp: "true"|"false" }`。
+    引数 0 個なら `inputs` は空。
 - `meta` は固定値 `{ semver: "3.0.0", vm: "5.0.300", agent: "sb3json" }`、`extensions` はソート済み配列。
 - アセットは `<md5ext>` 名で zip に格納。`project.json` は UTF-8。
 - zip は再現可能（エントリ名ソート、エントリの mtime を固定）。
@@ -354,10 +422,16 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
 - `project.json` の `blocks` からトップレベルブロックを起点に `next` チェーンと `SUBSTACK` をたどり、
   DSL のブロック木へ戻す。
 - 圧縮 primitive・メニュー shadow ブロック・占有 shadow を解決し、DSL のリテラル/参照/メニュー値へ戻す。
+- `procedures_definition` は `custom_block` の `procedures_prototype`（mutation の `proccode` / `argumentids` /
+  `argumentnames` / `warp`）を読み、DSL の `PROCCODE` / `ARG_NAMES` / `WARP` に畳み込む。
+  プロトタイプ shadow と引数 shadow は DSL に出力しない。
+- `procedures_call` は同一ターゲットの定義表から引数順・型を引き、`inputs[argId]` を `ARGS` 配列に戻す。
+  呼び出し先定義が見つからない場合や引数入力が欠けている場合は `DecompileError`。
 - 変数/リスト/ブロードキャストの ID を宣言名へ解決する。
-- スキーマに存在するが DSL で表現できない情報（モニター、コメント、クラウド変数、カスタムブロック、
-  カタログ外 opcode、未知の拡張、トップレベルの変数/リストレポーター）は黙って捨てず
-  `DecompileError` を投げる。
+- スキーマに存在するが DSL で表現できない情報（モニター、コメント、クラウド変数、
+  カタログ外 opcode、未知の拡張、トップレベルの変数/リストレポーター、未接続の非 shadow ブロック、
+  スプライト側の broadcasts）は黙って捨てず `DecompileError` を投げる。
+  `data_variable` 等の非圧縮 primitive shadow ブロックも正規化して読み込む。
 - フィールドは `[value]` と `[value, null]` の両方を受け付ける。
 - 正準形は 3.5 の通り。正準形→コンパイル→逆コンパイルは同じソースになり、
   コンパイル→逆コンパイル→コンパイルは同じ `project.json` と同一バイト列の `.sb3` になる。
@@ -389,28 +463,43 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
 
 ## 9. テスト戦略と実装状況
 
-`npm test` で 27 テスト（7 ファイル）を実行する。
+`npm test` で 42 テスト（10 ファイル）を実行する。
 
-- `test/schema.test.ts`: 正常/異常ソースの Zod パース、JSON Schema 生成の一致、JSON/Zod エラーの行:列。
-- `test/validate.test.ts`: 未定義参照、重複、メニュー値、形状不一致、拡張未宣言、cap 配置、next 規則など。
-- `test/catalog.test.ts`: カタログのメニュー/shadow 参照整合性、`pen_menu_colorParam` など重要仕様。
+- `test/schema.test.ts`: 正常/異常ソースの Zod パース、`layerOrder` 制約、JSON Schema 生成の一致、JSON/Zod エラーの行:列。
+- `test/validate.test.ts`: 未定義参照、重複、メニュー値（大文字小文字の扱いを含む）、形状不一致、拡張未宣言、
+  cap 配置、next 規則など。
+- `test/catalog.test.ts`: カタログのメニュー/shadow 参照整合性、`pen_menu_colorParam`、手続きブロックなど重要仕様。
 - `test/compile.test.ts`: 生成 `project.json` 構造、決定性、`scratch-parser` 通過、
-  ヘッドレス VM（旗→移動→「こんにちは」→2 秒後に消える）、逆コンパイル往復のバイト一致。
+  ヘッドレス VM（旗→移動→「こんにちは」→2 秒後に消える）、逆コンパイル往復のバイト一致、
+  非圧縮 primitive shadow の正規化。
 - `test/blocks.test.ts`: 変数/リスト/ブロードキャスト、メニュー shadow、reporter、C ブロック、
   `control_stop` mutation、ペン拡張を含むリッチな往復、VM 実行、逆コンパイルエラー。
+- `test/procedures.test.ts`: カスタムブロックの定義・呼び出し・引数（`%s`/`%n`/`%b`）・warp、
+  prototype/引数 shadow/mutation の生成、DSL 正準形往復のバイト一致、`scratch-vm` での引数付き実行、
+  意味検証エラー、壊れた手続きグラフの逆コンパイルエラー。
+- `test/all-blocks.test.ts`: カタログの特殊 4 ブロックを除く全 153 ブロック（コア + ペン + legacy）について、
+  最小プロジェクトを生成→コンパイル→`scratch-parser` 検証→逆コンパイル→再コンパイルの
+  バイト一致と冪等性を確認する網羅テスト。特殊 4 ブロックは `procedures.test.ts` で検証。
+- `test/assets.test.ts`: SVG/WAV/MP3 アセットの読み込み・md5 集約・メタデータ・往復、
+  欠落/未対応拡張子/絶対パス/トラバーサルなどのアセットエラー。
 - `test/headless.test.ts`: `scratch-parser` ラッパーと疑似タイマーによる決定的な VM 実行。
-- `test/cli.test.ts`: validate/build/decompile の一連の CLI 動作、失敗時に出力しないこと。
-- 実装ファイル: `src/schema/`, `src/catalog/`, `src/scope.ts`, `src/validate.ts`, `src/compile.ts`,
-  `src/decompile.ts`, `src/assets.ts`, `src/sb3.ts`, `src/headless.ts`, `src/cli.ts`,
+- `test/cli.test.ts`: validate/build/decompile の一連の CLI 動作、タイムゾーンを跨いだ
+  再現性、失敗時に出力しないこと。
+- 実装ファイル: `src/schema/`, `src/catalog/`, `src/procedures.ts`, `src/scope.ts`, `src/validate.ts`,
+  `src/compile.ts`, `src/decompile.ts`, `src/assets.ts`, `src/sb3.ts`, `src/headless.ts`, `src/cli.ts`,
   `examples/cat.sb3.json`, `examples/assets/*.svg`。
+- 追加検証として、scratch-vm 同梱の 5 スプライト・ペン拡張・カスタムブロック入り実プロジェクト
+  （コメント除去後）を逆コンパイル→再コンパイルし、`scratch-parser` 通過と逆コンパイル冪等性を確認済み。
 
 ## 10. 未決事項・v0 対象外
 
-- カスタムブロック（`procedures_definition` / `procedures_call` / 引数 / mutations / warp）
+- カスタムブロックの高度な互換性: 引数名の重複、呼び出しの引数省略（既定値へのフォールバック）、
+  既存プロジェクトの非標準 `argumentdefaults` の保持（v0 は型ごとの標準既定値に正規化）
 - モニター（変数・リストの表示、スライダー、座標）— 逆コンパイル時はエラー
 - コメント — 逆コンパイル時はエラー
 - クラウド変数 — 逆コンパイル時はエラー
 - トップレベルの変数/リストレポーター（ブロックとして置かれたもの）— 逆コンパイル時はエラー
+- 未接続の非 shadow ブロック、スプライト側の `broadcasts` — 逆コンパイル時はエラー
 - サウンドのメタデータ完全解析（MP3 の rate/sampleCount などは既定値）
 - ローカル変数とグローバル変数の同名参照（v0 は衝突禁止）
 - カタログ外の opcode を含む既存 `.sb3` の逆コンパイル（raw フォールバック）
@@ -418,5 +507,5 @@ legacy ブロックも含む。scratch-blocks / scratch-gui / scratch-vm 5.0.300
 - LLM の Structured Outputs 向けの opcode 別 JSON Schema 生成
   （汎用スキーマはスロットが `additionalProperties` のため strict モード非対応）
 - 複数ファイル（1 ターゲット = 1 ファイル）構成
-- `control_stop` の `"other scripts in stage"` など legacy 値の一部（カタログは現代 GUI 準拠）
+- その他の legacy 値（カタログは現代 GUI 準拠。大文字小文字差と `control_stop` の stage 版は許容）
 - メニュー動的値の厳密な GUI 準拠（自スプライト除外などは v0 で緩めに検証する箇所がある）

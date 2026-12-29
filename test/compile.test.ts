@@ -7,7 +7,7 @@ import { compileProject } from "../src/compile.ts";
 import { decompileSb3 } from "../src/decompile.ts";
 import { hasErrors } from "../src/errors.ts";
 import { flushMicrotasks, installFakeClock, loadHeadless } from "../src/headless.ts";
-import { validateWithScratchParser } from "../src/sb3.ts";
+import { buildSb3, validateWithScratchParser } from "../src/sb3.ts";
 import { parseProjectSource } from "../src/validate.ts";
 import { makeTempDir, removeDir, writeAssetFiles } from "./helpers.ts";
 
@@ -85,6 +85,56 @@ test("compilation is deterministic", () => {
   assert.ok(a.sb3 && b.sb3);
   assert.deepEqual(a.sb3, b.sb3);
   assert.deepEqual(a.projectJson, b.projectJson);
+});
+
+test("decompiler accepts uncompressed primitive shadow blocks", () => {
+  const compiled = compileProject(loadCatSource(), catalog, { baseDir: examplesDir });
+  assert.ok(compiled.sb3);
+  assert.ok(compiled.projectJson);
+  const projectJson = JSON.parse(JSON.stringify(compiled.projectJson)) as {
+    targets: Array<{ name: string; blocks: Record<string, any> }>;
+  };
+  const sprite = projectJson.targets[1]!;
+  sprite.blocks.b3.inputs.MESSAGE = [1, "tshadow"];
+  sprite.blocks.tshadow = {
+    opcode: "text",
+    next: null,
+    parent: "b3",
+    inputs: {},
+    fields: { TEXT: ["こんにちは"] },
+    shadow: true,
+    topLevel: false,
+  };
+  sprite.blocks.b3.inputs.SECS = [1, "nshadow"];
+  sprite.blocks.nshadow = {
+    opcode: "math_number",
+    next: null,
+    parent: "b3",
+    inputs: {},
+    fields: { NUM: ["2"] },
+    shadow: true,
+    topLevel: false,
+  };
+  const sb3 = buildSb3(projectJson as unknown as Record<string, unknown>, compiled.assets);
+  const decompiled = decompileSb3(sb3, catalog);
+  const decompiledSprite = decompiled.source.targets[1]!;
+  const script = decompiledSprite.blocks![0]!;
+  assert.deepEqual(script.next![1], {
+    op: "looks_sayforsecs",
+    MESSAGE: "こんにちは",
+    SECS: 2,
+  });
+  const tempDir = makeTempDir();
+  try {
+    writeAssetFiles(tempDir, decompiled.assets);
+    const reparsed = parseProjectSource(JSON.stringify(decompiled.source), catalog);
+    assert.deepEqual(reparsed.diagnostics, []);
+    const recompiled = compileProject(reparsed.project!, catalog, { baseDir: tempDir });
+    assert.deepEqual(recompiled.projectJson, compiled.projectJson);
+    assert.deepEqual(recompiled.sb3, compiled.sb3);
+  } finally {
+    removeDir(tempDir);
+  }
 });
 
 test("decompile produces canonical source and roundtrips byte-identically", async () => {

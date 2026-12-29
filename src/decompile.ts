@@ -1,4 +1,5 @@
 import type { BlockSpec, Catalog, FieldSpec, InputSpec, NumericInputType } from "./catalog/types.ts";
+import { parseProcCodeTypes, type ProcedureArgType } from "./procedures.ts";
 import type {
   Block,
   CostumeDecl,
@@ -48,6 +49,14 @@ interface TargetLookup {
   listNames: Map<string, string>;
   localVars: Set<string>;
   localLists: Set<string>;
+}
+
+interface RawProcedureInfo {
+  proccode: string;
+  argIds: string[];
+  argNames: string[];
+  argTypes: ProcedureArgType[];
+  warp: boolean;
 }
 
 /** Convert an .sb3 archive to canonical sb3json source + extracted assets. */
@@ -135,6 +144,13 @@ function decompileTarget(
   if (!name) throw new DecompileError(`ターゲット名がありません (index ${rawIndex})`);
   if (isRecord(rawTarget.comments) && Object.keys(rawTarget.comments).length > 0) {
     throw new DecompileError(`コメントは v0 未対応です（target: ${name}）`);
+  }
+  if (
+    !isStage &&
+    isRecord(rawTarget.broadcasts) &&
+    Object.keys(rawTarget.broadcasts).length > 0
+  ) {
+    throw new DecompileError(`スプライトの broadcasts は v0 未対応です（target: ${name}）`);
   }
 
   const localVars = new Map<string, string>();
@@ -400,6 +416,22 @@ function isRecord(value: unknown): value is Raw {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseMutationStringArray(value: unknown, label: string): string[] {
+  if (value === undefined || value === null) return [];
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      throw new DecompileError(`mutation.${label} の JSON パースに失敗しました`);
+    }
+  }
+  if (!Array.isArray(parsed) || !parsed.every((v): v is string => typeof v === "string")) {
+    throw new DecompileError(`mutation.${label} が文字列配列ではありません`);
+  }
+  return parsed;
+}
+
 // ---------------------------------------------------------------------------
 // Block decoding
 // ---------------------------------------------------------------------------
@@ -409,6 +441,8 @@ class DecompileContext {
   private readonly catalog: Catalog;
   private readonly vars: TargetLookup;
   private readonly broadcasts: Map<string, string>;
+  private readonly visited = new Set<string>();
+  private readonly procedures: Map<string, RawProcedureInfo>;
 
   constructor(
     blocks: Record<string, unknown>,
@@ -420,6 +454,134 @@ class DecompileContext {
     this.catalog = catalog;
     this.vars = vars;
     this.broadcasts = broadcasts;
+    this.procedures = this.buildProcedureTable();
+  }
+
+  private buildProcedureTable(): Map<string, RawProcedureInfo> {
+    const table = new Map<string, RawProcedureInfo>();
+    for (const raw of Object.values(this.blocks)) {
+      if (Array.isArray(raw) || !isRecord(raw)) continue;
+      if (raw.opcode !== "procedures_definition") continue;
+      const info = this.readRawProcedure(raw as RawBlock);
+      if (!table.has(info.proccode)) table.set(info.proccode, info);
+    }
+    return table;
+  }
+
+  private readRawProcedure(definition: RawBlock): RawProcedureInfo {
+    const rawInputs = isRecord(definition.inputs) ? definition.inputs : {};
+    const protoInput = rawInputs.custom_block;
+    if (!Array.isArray(protoInput) || typeof protoInput[1] !== "string") {
+      throw new DecompileError("procedures_definition の custom_block が不正です");
+    }
+    const protoId = protoInput[1];
+    this.visited.add(protoId);
+    const proto = this.getBlockObject(protoId);
+    if (!proto || proto.opcode !== "procedures_prototype") {
+      throw new DecompileError("procedures_definition の custom_block が procedures_prototype ではありません");
+    }
+    // Prototype argument shadows are generated from the prototype mutation;
+    // mark them visited so the orphan-block check never reports them.
+    const protoInputs = isRecord(proto.inputs) ? proto.inputs : {};
+    for (const input of Object.values(protoInputs)) {
+      if (!Array.isArray(input)) continue;
+      for (const ref of input.slice(1)) {
+        if (typeof ref === "string") this.visited.add(ref);
+      }
+    }
+    const mutation = isRecord(proto.mutation) ? proto.mutation : undefined;
+    if (!mutation) throw new DecompileError("procedures_prototype に mutation がありません");
+    const proccode = mutation.proccode;
+    if (typeof proccode !== "string" || proccode.length === 0) {
+      throw new DecompileError("procedures_prototype の proccode が不正です");
+    }
+    const argIds = parseMutationStringArray(mutation.argumentids, "argumentids");
+    const argNames = parseMutationStringArray(mutation.argumentnames, "argumentnames");
+    if (argIds.length !== argNames.length) {
+      throw new DecompileError("procedures_prototype の argumentids と argumentnames の数が一致しません");
+    }
+    const argTypes = parseProcCodeTypes(proccode);
+    if (argTypes.length !== argIds.length) {
+      throw new DecompileError(`proccode のプレースホルダー数と引数定義が一致しません: ${proccode}`);
+    }
+    const warp = mutation.warp === true || mutation.warp === "true";
+    return { proccode, argIds, argNames, argTypes, warp };
+  }
+
+  private decodeProcedureDefinition(raw: RawBlock): Block {
+    const info = this.readRawProcedure(raw);
+    const rawInputs = isRecord(raw.inputs) ? raw.inputs : {};
+    for (const key of Object.keys(rawInputs)) {
+      if (key !== "custom_block") {
+        throw new DecompileError(`procedures_definition に未対応の入力があります: ${key}`);
+      }
+    }
+    const rawFields = isRecord(raw.fields) ? raw.fields : {};
+    if (Object.keys(rawFields).length > 0) {
+      throw new DecompileError("procedures_definition に未対応のフィールドがあります");
+    }
+    const out: Record<string, unknown> = {
+      op: "procedures_definition",
+      PROCCODE: info.proccode,
+    };
+    if (info.argNames.length > 0) out.ARG_NAMES = info.argNames;
+    if (info.warp) out.WARP = true;
+    return out as Block;
+  }
+
+  private decodeProcedureCall(raw: RawBlock): Block {
+    const mutation = isRecord(raw.mutation) ? raw.mutation : undefined;
+    if (!mutation || typeof mutation.proccode !== "string") {
+      throw new DecompileError("procedures_call に mutation.proccode がありません");
+    }
+    const info = this.procedures.get(mutation.proccode);
+    if (!info) {
+      throw new DecompileError(`カスタムブロック定義が見つかりません: ${mutation.proccode}`);
+    }
+    const rawInputs = isRecord(raw.inputs) ? raw.inputs : {};
+    const rawFields = isRecord(raw.fields) ? raw.fields : {};
+    if (Object.keys(rawFields).length > 0) {
+      throw new DecompileError("procedures_call に未対応のフィールドがあります");
+    }
+    const known = new Set(info.argIds);
+    for (const key of Object.keys(rawInputs)) {
+      if (!known.has(key)) {
+        throw new DecompileError(`procedures_call に未対応の入力があります: ${key}`);
+      }
+    }
+    const args: unknown[] = [];
+    for (let i = 0; i < info.argIds.length; i++) {
+      const argId = info.argIds[i]!;
+      const rawInput = rawInputs[argId];
+      if (rawInput === undefined) {
+        throw new DecompileError(`procedures_call の引数が不足しています: ${info.proccode} [${i}]`);
+      }
+      args.push(this.decodeProcedureArg(rawInput, info.argTypes[i]!, info.proccode));
+    }
+    const out: Record<string, unknown> = {
+      op: "procedures_call",
+      PROCCODE: info.proccode,
+    };
+    if (args.length > 0) out.ARGS = args;
+    return out as Block;
+  }
+
+  private decodeProcedureArg(rawInput: unknown, type: ProcedureArgType, proccode: string): unknown {
+    if (!Array.isArray(rawInput)) {
+      throw new DecompileError(`procedures_call の引数入力が配列ではありません: ${proccode}`);
+    }
+    const kind = rawInput[0];
+    const primary = rawInput[1];
+    if (kind === 1) {
+      return this.decodeLiteralOrPrimitive(primary);
+    }
+    if (kind === 2 || kind === 3) {
+      if (primary === null || primary === undefined) {
+        throw new DecompileError(`procedures_call の引数レポーターがありません: ${proccode}`);
+      }
+      return this.decodeReporterRef(primary);
+    }
+    throw new DecompileError(`procedures_call の引数入力種別が不明です: ${String(kind)}`);
   }
 
   decodeTopLevelBlocks(): Block[] {
@@ -444,7 +606,7 @@ class DecompileContext {
       }
     }
     top.sort((a, b) => a.y - b.y || a.x - b.x || compareStrings(a.id, b.id));
-    return top.map(({ id, block }) => {
+    const scripts = top.map(({ id, block }) => {
       const spec = this.catalog.blocks.get(block.opcode);
       if (spec && (spec.shape === "reporter" || spec.shape === "boolean")) {
         throw new DecompileError(`トップレベルのレポーターは v0 未対応です: ${block.opcode}`);
@@ -456,6 +618,16 @@ class DecompileContext {
       }
       return root;
     });
+    // Any non-shadow block that was not reached from a top-level script would
+    // be silently dropped; report it instead.
+    for (const [id, raw] of Object.entries(this.blocks)) {
+      if (Array.isArray(raw) || !isRecord(raw) || raw.shadow === true) continue;
+      if (!this.visited.has(id)) {
+        const opcode = typeof raw.opcode === "string" ? raw.opcode : "?";
+        throw new DecompileError(`未接続のブロックがあります（v0未対応）: ${id} (${opcode})`);
+      }
+    }
+    return scripts;
   }
 
   private decodeChain(firstId: string, seen: Set<string>): Block[] {
@@ -469,6 +641,7 @@ class DecompileContext {
       }
       if (seen.has(currentId)) throw new DecompileError(`ブロックの next が循環しています: ${currentId}`);
       seen.add(currentId);
+      this.visited.add(currentId);
       result.push(this.decodeNode(raw));
       currentId = typeof raw.next === "string" ? raw.next : null;
     }
@@ -486,6 +659,8 @@ class DecompileContext {
     if (typeof opcode !== "string") throw new DecompileError("opcode がないブロックがあります");
     const spec = this.catalog.blocks.get(opcode);
     if (!spec) throw new DecompileError(`未対応の opcode です: ${opcode}`);
+    if (opcode === "procedures_definition") return this.decodeProcedureDefinition(raw);
+    if (opcode === "procedures_call") return this.decodeProcedureCall(raw);
 
     if (raw.mutation !== undefined && spec.mutationRule !== "control_stop") {
       throw new DecompileError(`mutation 付きブロックは v0 未対応です: ${opcode}`);
@@ -578,19 +753,57 @@ class DecompileContext {
 
   private decodeLiteralOrPrimitive(value: unknown): unknown {
     if (typeof value === "string") {
-      // Could reference a shadow block in the blocks map (e.g. menu) or a primitive block id.
+      this.visited.add(value);
       const entry = this.blocks[value];
       if (Array.isArray(entry)) return this.decodePrimitive(entry);
+      const block = this.getBlockObject(value);
+      if (!block) throw new DecompileError(`shadow ブロックが見つかりません: ${value}`);
+      const primitive = this.primitiveFromBlock(block);
+      if (primitive) return this.decodePrimitive(primitive);
       throw new DecompileError(`文字列の shadow 値は未対応です: ${value}`);
     }
     if (Array.isArray(value)) return this.decodePrimitive(value);
     throw new DecompileError(`不正な shadow 値です: ${JSON.stringify(value)}`);
   }
 
+  /** Convert an uncompressed primitive-shaped shadow block into a primitive array. */
+  private primitiveFromBlock(block: RawBlock): unknown[] | undefined {
+    const field = (name: string, index = 0): unknown => {
+      const fields = isRecord(block.fields) ? block.fields : {};
+      const raw = fields[name];
+      return Array.isArray(raw) ? raw[index] : undefined;
+    };
+    switch (block.opcode) {
+      case "math_number":
+        return [4, field("NUM")];
+      case "math_positive_number":
+        return [5, field("NUM")];
+      case "math_whole_number":
+        return [6, field("NUM")];
+      case "math_integer":
+        return [7, field("NUM")];
+      case "math_angle":
+        return [8, field("NUM")];
+      case "colour_picker":
+        return [9, field("COLOUR")];
+      case "text":
+        return [10, field("TEXT")];
+      case "event_broadcast_menu":
+        return [11, field("BROADCAST_OPTION", 0), field("BROADCAST_OPTION", 1)];
+      case "data_variable":
+        return [12, field("VARIABLE", 0), field("VARIABLE", 1)];
+      case "data_listcontents":
+        return [13, field("LIST", 0), field("LIST", 1)];
+      default:
+        return undefined;
+    }
+  }
+
   private decodeMenuShadow(value: unknown, input: InputSpec): string {
     if (typeof value !== "string") {
       throw new DecompileError(`メニュー入力 ${input.name} の shadow がブロック参照ではありません`);
     }
+    this.visited.add(value);
     const raw = this.getBlockObject(value);
     if (!raw) throw new DecompileError(`メニュー shadow ブロックが見つかりません: ${value}`);
     if (!input.shadow) {
@@ -615,6 +828,7 @@ class DecompileContext {
 
   private decodeReporterRef(value: unknown): unknown {
     if (typeof value === "string") {
+      this.visited.add(value);
       const raw = this.blocks[value];
       if (Array.isArray(raw)) return this.decodePrimitive(raw);
       const block = this.getBlockObject(value);

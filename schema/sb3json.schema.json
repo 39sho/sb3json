@@ -105,9 +105,8 @@
           "type": "number"
         },
         "layerOrder": {
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
+          "type": "number",
+          "const": 0
         },
         "tempo": {
           "type": "number"
@@ -262,40 +261,65 @@
           "items": {
             "$ref": "#/$defs/Block"
           }
+        },
+        "PROCCODE": {
+          "description": "カスタムブロックのプロシージャコード（procedures_definition / procedures_call 用）",
+          "type": "string"
+        },
+        "ARG_NAMES": {
+          "description": "カスタムブロックの引数名（procedures_definition 用、PROCCODE のプレースホルダーと同順）",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ARGS": {
+          "description": "カスタムブロック呼び出しの引数値の配列（procedures_call 用、プレースホルダーと同順）",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "WARP": {
+          "description": "カスタムブロックを warp（画面更新なし）で実行するか（procedures_definition 用）",
+          "type": "boolean"
         }
       },
       "required": [
         "op"
       ],
       "additionalProperties": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "$ref": "#/$defs/VariableRef"
-          },
-          {
-            "$ref": "#/$defs/ListRef"
-          },
-          {
-            "$ref": "#/$defs/BroadcastRef"
-          },
-          {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/Block"
-            }
-          },
-          {
-            "$ref": "#/$defs/Block"
-          }
-        ]
+        "$ref": "#/$defs/__schema0"
       },
       "description": "Scratchブロック1個に対応するオブジェクト"
+    },
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/VariableRef"
+        },
+        {
+          "$ref": "#/$defs/ListRef"
+        },
+        {
+          "$ref": "#/$defs/BroadcastRef"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "$ref": "#/$defs/Block"
+        }
+      ]
     },
     "VariableRef": {
       "type": "object",
@@ -395,7 +419,7 @@
         },
         "layerOrder": {
           "type": "integer",
-          "minimum": -9007199254740991,
+          "minimum": 1,
           "maximum": 9007199254740991
         },
         "x": {

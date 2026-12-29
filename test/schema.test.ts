@@ -39,6 +39,36 @@ test("schema rejects unknown top-level keys", () => {
   assert.equal(result.success, false);
 });
 
+test("schema enforces Scratch layerOrder ranges", () => {
+  const base = () => ({
+    sb3json: 1,
+    targets: [
+      {
+        isStage: true,
+        name: "Stage",
+        costumes: [{ name: "b", file: "b.svg" }],
+      },
+      {
+        isStage: false,
+        name: "Sprite1",
+        costumes: [{ name: "c", file: "c.svg" }],
+      },
+    ],
+  });
+  const ok = base();
+  (ok.targets[0] as Record<string, unknown>).layerOrder = 0;
+  (ok.targets[1] as Record<string, unknown>).layerOrder = 1;
+  assert.equal(ProjectSchema.safeParse(ok).success, true);
+
+  const stageBad = base();
+  (stageBad.targets[0] as Record<string, unknown>).layerOrder = 1;
+  assert.equal(ProjectSchema.safeParse(stageBad).success, false);
+
+  const spriteBad = base();
+  (spriteBad.targets[1] as Record<string, unknown>).layerOrder = 0;
+  assert.equal(ProjectSchema.safeParse(spriteBad).success, false);
+});
+
 test("generated JSON Schema matches schema/sb3json.schema.json", () => {
   const generated = JSON.stringify(projectJsonSchema(), null, 2) + "\n";
   const onDisk = readFileSync(new URL("schema/sb3json.schema.json", root), "utf8");

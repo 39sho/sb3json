@@ -61,6 +61,10 @@ test("catalog covers core + pen with consistent menu/shadow references", () => {
     "pen_clear",
     "pen_setPenColorToColor",
     "pen_changePenColorParamBy",
+    "procedures_definition",
+    "procedures_call",
+    "argument_reporter_string_number",
+    "argument_reporter_boolean",
   ]) {
     assert.ok(catalog.blocks.has(opcode), `missing ${opcode}`);
   }
@@ -73,4 +77,16 @@ test("catalog covers core + pen with consistent menu/shadow references", () => {
   const currentField = catalog.blocks.get("sensing_current")?.fields?.find((f) => f.name === "CURRENTMENU");
   assert.ok(currentField?.menu);
   assert.ok(catalog.menus.get(currentField.menu)?.options?.includes("YEAR"));
+  assert.equal(catalog.menus.get(currentField.menu)?.caseInsensitive, true);
+  assert.equal(
+    catalog.menus.get("looks_changeeffectby__EFFECT")?.caseInsensitive,
+    true,
+  );
+  assert.ok(
+    catalog.menus.get("control_stop__STOP_OPTION")?.options?.includes("other scripts in stage"),
+  );
+  assert.equal(
+    catalog.blocks.get("procedures_call")?.special,
+    "procedure_call",
+  );
 });

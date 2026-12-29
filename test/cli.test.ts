@@ -46,6 +46,28 @@ test("CLI validate/build/decompile roundtrip", async () => {
   }
 });
 
+test("CLI build output is reproducible across timezones", () => {
+  const dir = makeTempDir();
+  try {
+    const utcPath = join(dir, "utc.sb3");
+    const nyPath = join(dir, "ny.sb3");
+    const tokyoPath = join(dir, "tokyo.sb3");
+    execFileSync(process.execPath, [cliPath, "build", examplePath, "-o", utcPath], {
+      env: { ...process.env, TZ: "UTC" },
+    });
+    execFileSync(process.execPath, [cliPath, "build", examplePath, "-o", nyPath], {
+      env: { ...process.env, TZ: "America/New_York" },
+    });
+    execFileSync(process.execPath, [cliPath, "build", examplePath, "-o", tokyoPath], {
+      env: { ...process.env, TZ: "Asia/Tokyo" },
+    });
+    assert.deepEqual(readFileSync(nyPath), readFileSync(utcPath));
+    assert.deepEqual(readFileSync(tokyoPath), readFileSync(utcPath));
+  } finally {
+    removeDir(dir);
+  }
+});
+
 test("CLI reports located diagnostics and does not write output on failure", () => {
   const dir = makeTempDir();
   try {
