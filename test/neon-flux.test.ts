@@ -68,6 +68,7 @@ function clonesOf(session: HeadlessSession, spriteName: string): AnyTarget[] {
 
 function liveClonesOf(session: HeadlessSession, spriteName: string): AnyTarget[] {
   return clonesOf(session, spriteName).filter((t) => {
+    if (!t.visible) return false;
     const role = Object.values(t.variables).find((v) => v.name === "role");
     return role === undefined || Number(role.value) === 0;
   });
@@ -321,6 +322,12 @@ test("NEON FLUX title, mouse start through stage select, gravity flip, particles
   assert.equal(session.target("Stage").currentCostume, 0);
   assert.equal(clonesOf(session, "Hazard").length, 0);
   assert.equal(clonesOf(session, "Shard").length, 0);
+  const gridTiles = clonesOf(session, "GridTile");
+  assert.equal(gridTiles.length, 2);
+  for (const tile of gridTiles) {
+    // With rotationCenterX=15 and width 510, Scratch fences x to [-720, 240].
+    assert.equal(tile.x <= 240.5 && tile.x >= -720.5, true, `grid tile x=${tile.x} out of fence range`);
+  }
 });
 
 test("NEON FLUX stage select supports keyboard/mouse and configures each stage", async () => {
@@ -329,6 +336,7 @@ test("NEON FLUX stage select supports keyboard/mouse and configures each stage",
   enterSelect(session);
   assert.equal(gameVar(session, "state"), "select");
   assert.equal(Number(gameVar(session, "stage")), 1);
+  assert.equal(Number(gameVar(session, "goal")), 36);
   assert.equal(session.target("Screen").currentCostume, 1);
   assert.equal(session.target("Stage").currentCostume, 0);
 
@@ -383,10 +391,10 @@ test("NEON FLUX stage select supports keyboard/mouse and configures each stage",
   launchSelectedStage(session);
   assert.equal(gameVar(session, "state"), "playing");
   assert.equal(Number(gameVar(session, "stage")), 2);
-  assert.equal(Number(gameVar(session, "goal")), 40);
-  assert.equal(Number(gameVar(session, "baseSpeed")), 4.7);
-  assert.equal(Number(gameVar(session, "maxSpeed")), 8.2);
-  assert.equal(Number(gameVar(session, "spawnBase")), 74);
+  assert.equal(Number(gameVar(session, "goal")), 44);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 4.9);
+  assert.equal(Number(gameVar(session, "maxSpeed")), 7.9);
+  assert.equal(Number(gameVar(session, "spawnBase")), 64);
   assert.equal(Number(gameVar(session, "minInterval")), 48);
   assert.equal(session.target("Stage").currentCostume, 1);
   assert.equal(session.target("Screen").visible, false);
@@ -395,7 +403,7 @@ test("NEON FLUX stage select supports keyboard/mouse and configures each stage",
   resetToTitle(session);
   assert.equal(gameVar(session, "state"), "title");
   assert.equal(Number(gameVar(session, "stage")), 1);
-  assert.equal(Number(gameVar(session, "goal")), 32);
+  assert.equal(Number(gameVar(session, "goal")), 36);
   assert.equal(session.target("Stage").currentCostume, 0);
 });
 
@@ -403,7 +411,7 @@ test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating 
   const session = await loadGame();
   startStage1(session);
   assert.equal(gameVar(session, "state"), "playing");
-  assert.equal(Number(gameVar(session, "goal")), 32);
+  assert.equal(Number(gameVar(session, "goal")), 36);
 
   // Flip to the ceiling (keyboard) and wait for the intro shard line.
   session.keyDown("space");
@@ -421,6 +429,11 @@ test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating 
   assert.equal(Number(gameVar(session, "lives")), 3);
   assert.equal(Number(gameVar(session, "comboTimer")) > 0, true);
   assert.equal(clonesOf(session, "Shard").length > 0, true, "shard shatter particles should exist");
+  for (const c of [...clonesOf(session, "Shard"), ...clonesOf(session, "Hazard")]) {
+    // Spawning is delay-based from x=230 so no sprite is ever fenced offstage right.
+    assert.equal(c.x <= 230.5, true, `clone x=${c.x} should stay inside the fence`);
+    assert.equal(c.x >= -245, true, `clone x=${c.x} should be cleaned up at the left edge`);
+  }
 
   session.step();
   assert.equal(session.target("Score10k").currentCostume, 0);
@@ -430,7 +443,7 @@ test("NEON FLUX keyboard flip collects intro cores, scoring combos and updating 
   assert.equal(session.target("Score1").currentCostume, 0);
   assert.equal(session.target("ComboMeter").currentCostume, 3); // combo_4
   assert.equal(session.target("LifeMeter").currentCostume, 3); // lives_3
-  // 3 / 32 cores across 24 pips lights pips 1 and 2.
+  // 3 / 36 cores across 24 pips lights pips 1 and 2.
   const litPips = clonesOf(session, "SyncPips").filter((pip) => pip.currentCostume === 1).length;
   assert.equal(litPips, 2);
 });
@@ -492,29 +505,73 @@ test("NEON FLUX hazard damage, game over screen, retry, and green-flag restart",
   assert.equal(clonesOf(session, "Shard").length, 0);
 });
 
+interface AutopilotState {
+  cooldown: number;
+  gateDone: boolean;
+  gateFlips: number;
+}
+
 /**
- * Tiny keyboard-only autopilot: steer to the lane opposite approaching
- * hazards, otherwise chase the next shard, and flip with a one-frame tap.
+ * Tiny keyboard-only autopilot. It steers to the lane opposite approaching
+ * hazards, chases shards otherwise, and times a single flip through mid-air
+ * gates (hazards tagged with hitDX=18).
  */
-function autopilotTick(session: HeadlessSession): void {
+function autopilotTick(session: HeadlessSession, state: AutopilotState): void {
   if (gameVar(session, "state") !== "playing") {
+    session.step();
+    return;
+  }
+  if (state.cooldown > 0) {
+    state.cooldown--;
     session.step();
     return;
   }
   const player = session.target("Player");
   const px = player.x;
+  const py = player.y;
   const speed = Number(gameVar(session, "speed"));
-  const lookahead = speed * 36 + 40;
   const hazards = liveClonesOf(session, "Hazard");
   const shards = liveClonesOf(session, "Shard");
+
+  const tapFlip = () => {
+    session.keyDown("space");
+    session.step();
+    session.keyUp("space");
+    state.cooldown = 1;
+  };
+
+  // Mid-air gate: time the crossing so the player is near y=0 at x≈px.
+  const gateHazards = hazards.filter(
+    (h) => Number(localVarOn(h, "hitDX")) === 18 && h.x > px - 35,
+  );
+  if (gateHazards.length > 0) {
+    const gx = Math.min(...gateHazards.map((h) => h.x));
+    const dx = gx - px;
+    if (dx < speed * 15 + 35) {
+      if (!state.gateDone && dx <= 9.6 * speed && dx > -30 && Math.abs(py) > 54) {
+        tapFlip();
+        state.gateDone = true;
+        state.gateFlips++;
+        return;
+      }
+      if (dx < -35) state.gateDone = false;
+      session.step();
+      return;
+    }
+  } else {
+    state.gateDone = false;
+  }
+
+  const normalHazards = hazards.filter((h) => Number(localVarOn(h, "hitDX")) !== 18);
+  const lookahead = speed * 36 + 40;
   const inWindow = (x: number) => x > px - 35 && x < px + lookahead;
-  const floorDanger = hazards.some((h) => inWindow(h.x) && h.y < 0);
-  const ceilDanger = hazards.some((h) => inWindow(h.x) && h.y > 0);
+  const floorDanger = normalHazards.some((h) => inWindow(h.x) && h.y < 0);
+  const ceilDanger = normalHazards.some((h) => inWindow(h.x) && h.y > 0);
   let targetSide: number;
   if (floorDanger && !ceilDanger) targetSide = 1;
   else if (ceilDanger && !floorDanger) targetSide = -1;
   else if (floorDanger && ceilDanger) {
-    const nearest = hazards.filter((h) => inWindow(h.x)).sort((a, b) => a.x - b.x)[0]!;
+    const nearest = normalHazards.filter((h) => inWindow(h.x)).sort((a, b) => a.x - b.x)[0]!;
     targetSide = nearest.y < 0 ? 1 : -1;
   } else {
     const upcoming = shards.filter((s) => s.x > px - 20).sort((a, b) => a.x - b.x);
@@ -524,20 +581,19 @@ function autopilotTick(session: HeadlessSession): void {
   const gdir = Number(localVar(session, "Player", "gdir"));
   const wantFlip = (targetSide > 0 && gdir < 0) || (targetSide < 0 && gdir > 0);
   if (wantFlip) {
-    session.keyDown("space");
-    session.step();
-    session.keyUp("space");
-    // Keep the tap isolated so flipLock resets before the next press.
-  } else {
-    session.step();
+    tapFlip();
+    return;
   }
+  session.step();
 }
 
-function playUntilEnd(session: HeadlessSession, maxFrames: number): void {
+function playUntilEnd(session: HeadlessSession, maxFrames: number): AutopilotState {
+  const state: AutopilotState = { cooldown: 0, gateDone: false, gateFlips: 0 };
   for (let i = 0; i < maxFrames && gameVar(session, "state") === "playing"; i++) {
-    autopilotTick(session);
+    autopilotTick(session, state);
   }
   assert.notEqual(gameVar(session, "state"), "playing", "autopilot should finish the stage");
+  return state;
 }
 
 test("NEON FLUX stage progression, clear screens, confetti, and cloud top-3 leaderboard", async () => {
@@ -548,7 +604,7 @@ test("NEON FLUX stage progression, clear screens, confetti, and cloud top-3 lead
   playUntilEnd(session, 1600);
   assert.equal(gameVar(session, "state"), "clear");
   assert.equal(Number(gameVar(session, "stage")), 1);
-  assert.equal(Number(gameVar(session, "shards")) >= 32, true);
+  assert.equal(Number(gameVar(session, "shards")) >= 36, true);
   const score1 = Number(gameVar(session, "score"));
   assert.equal(score1 >= 1000, true);
   assert.equal(Number(gameVar(session, "combo")), 8);
@@ -588,13 +644,13 @@ test("NEON FLUX stage progression, clear screens, confetti, and cloud top-3 lead
   // --- Stage 2 ---
   launchSelectedStage(session);
   assert.equal(gameVar(session, "state"), "playing");
-  assert.equal(Number(gameVar(session, "goal")), 40);
-  assert.equal(Number(gameVar(session, "baseSpeed")), 4.7);
+  assert.equal(Number(gameVar(session, "goal")), 44);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 4.9);
   assert.equal(session.target("Stage").currentCostume, 1);
   playUntilEnd(session, 1800);
   assert.equal(gameVar(session, "state"), "clear");
   assert.equal(Number(gameVar(session, "stage")), 2);
-  assert.equal(Number(gameVar(session, "shards")) >= 40, true);
+  assert.equal(Number(gameVar(session, "shards")) >= 44, true);
   const score2 = Number(gameVar(session, "score"));
   session.step(3);
   assert.equal(session.target("Screen").currentCostume, 4); // still screen_clear (not final)
@@ -617,13 +673,14 @@ test("NEON FLUX stage progression, clear screens, confetti, and cloud top-3 lead
 
   launchSelectedStage(session);
   assert.equal(gameVar(session, "state"), "playing");
-  assert.equal(Number(gameVar(session, "goal")), 48);
-  assert.equal(Number(gameVar(session, "baseSpeed")), 5.3);
+  assert.equal(Number(gameVar(session, "goal")), 52);
+  assert.equal(Number(gameVar(session, "baseSpeed")), 5.4);
   assert.equal(session.target("Stage").currentCostume, 2);
-  playUntilEnd(session, 2200);
+  const stage3Autopilot = playUntilEnd(session, 2200);
   assert.equal(gameVar(session, "state"), "clear");
   assert.equal(Number(gameVar(session, "stage")), 3);
-  assert.equal(Number(gameVar(session, "shards")) >= 48, true);
+  assert.equal(stage3Autopilot.gateFlips > 0, true, "stage 3 autopilot should cross mid-air gates");
+  assert.equal(Number(gameVar(session, "shards")) >= 52, true);
   const score3 = Number(gameVar(session, "score"));
   const best = Math.max(score1, score2, score3);
 

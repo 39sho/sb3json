@@ -22,19 +22,19 @@
         },
         {
           "name": "baseSpeed",
-          "value": 4.1
+          "value": 4.4
         },
         {
           "name": "maxSpeed",
-          "value": 7.5
+          "value": 7.4
         },
         {
           "name": "spawnBase",
-          "value": 82
+          "value": 72
         },
         {
           "name": "minInterval",
-          "value": 54
+          "value": 52
         },
         {
           "name": "score",
@@ -58,15 +58,15 @@
         },
         {
           "name": "goal",
-          "value": 32
+          "value": 36
         },
         {
           "name": "speed",
-          "value": 4.1
+          "value": 4.4
         },
         {
           "name": "spawnInterval",
-          "value": 82
+          "value": 72
         },
         {
           "name": "spawnTimer",
@@ -122,6 +122,10 @@
         },
         {
           "name": "spawnCeil",
+          "value": 0
+        },
+        {
+          "name": "spawnGate",
           "value": 0
         },
         {
@@ -221,28 +225,28 @@
               "VARIABLE": {
                 "var": "baseSpeed"
               },
-              "VALUE": 4.1
+              "VALUE": 4.4
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "maxSpeed"
               },
-              "VALUE": 7.5
+              "VALUE": 7.4
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "spawnBase"
               },
-              "VALUE": 82
+              "VALUE": 72
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "minInterval"
               },
-              "VALUE": 54
+              "VALUE": 52
             },
             {
               "op": "data_setvariableto",
@@ -284,21 +288,21 @@
               "VARIABLE": {
                 "var": "goal"
               },
-              "VALUE": 32
+              "VALUE": 36
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "speed"
               },
-              "VALUE": 4.1
+              "VALUE": 4.4
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "spawnInterval"
               },
-              "VALUE": 82
+              "VALUE": 72
             },
             {
               "op": "data_setvariableto",
@@ -395,6 +399,13 @@
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "spawnCeil"
+              },
+              "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "spawnGate"
               },
               "VALUE": 0
             },
@@ -964,7 +975,7 @@
                           "NUM1": {
                             "var": "shards"
                           },
-                          "NUM2": 0.11
+                          "NUM2": 0.1
                         }
                       }
                     },
@@ -1006,7 +1017,7 @@
                           "NUM1": {
                             "var": "shards"
                           },
-                          "NUM2": 0.8
+                          "NUM2": 0.5
                         }
                       }
                     },
@@ -1399,35 +1410,35 @@
               "VARIABLE": {
                 "var": "goal"
               },
-              "VALUE": 32
+              "VALUE": 36
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "baseSpeed"
               },
-              "VALUE": 4.1
+              "VALUE": 4.4
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "maxSpeed"
               },
-              "VALUE": 7.5
+              "VALUE": 7.4
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "spawnBase"
               },
-              "VALUE": 82
+              "VALUE": 72
             },
             {
               "op": "data_setvariableto",
               "VARIABLE": {
                 "var": "minInterval"
               },
-              "VALUE": 54
+              "VALUE": 52
             },
             {
               "op": "looks_switchbackdropto",
@@ -1448,28 +1459,28 @@
                   "VARIABLE": {
                     "var": "goal"
                   },
-                  "VALUE": 40
+                  "VALUE": 44
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "baseSpeed"
                   },
-                  "VALUE": 4.7
+                  "VALUE": 4.9
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "maxSpeed"
                   },
-                  "VALUE": 8.2
+                  "VALUE": 7.9
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "spawnBase"
                   },
-                  "VALUE": 74
+                  "VALUE": 64
                 },
                 {
                   "op": "data_setvariableto",
@@ -1499,35 +1510,35 @@
                   "VARIABLE": {
                     "var": "goal"
                   },
-                  "VALUE": 48
+                  "VALUE": 52
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "baseSpeed"
                   },
-                  "VALUE": 5.3
+                  "VALUE": 5.4
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "maxSpeed"
                   },
-                  "VALUE": 8.8
+                  "VALUE": 8.3
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "spawnBase"
                   },
-                  "VALUE": 68
+                  "VALUE": 58
                 },
                 {
                   "op": "data_setvariableto",
                   "VARIABLE": {
                     "var": "minInterval"
                   },
-                  "VALUE": 44
+                  "VALUE": 45
                 },
                 {
                   "op": "looks_switchbackdropto",
@@ -1942,8 +1953,73 @@
                       },
                       "OPERATOR": "floor"
                     },
-                    "NUM2": 6
+                    "NUM2": 8
                   }
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "spawnGate"
+                  },
+                  "VALUE": 0
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_and",
+                    "OPERAND1": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "stage"
+                      },
+                      "OPERAND2": 1
+                    },
+                    "OPERAND2": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "pattern"
+                      },
+                      "OPERAND2": 7
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "pattern"
+                      },
+                      "VALUE": 6
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_and",
+                    "OPERAND1": {
+                      "op": "operator_equals",
+                      "OPERAND1": {
+                        "var": "pattern"
+                      },
+                      "OPERAND2": 7
+                    },
+                    "OPERAND2": {
+                      "op": "operator_lt",
+                      "OPERAND1": {
+                        "var": "speed"
+                      },
+                      "OPERAND2": 6.2
+                    }
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "pattern"
+                      },
+                      "VALUE": 6
+                    }
+                  ]
                 },
                 {
                   "op": "control_if",
@@ -1960,7 +2036,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 285
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -1974,7 +2050,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 65
+                      "VALUE": 64
                     },
                     {
                       "op": "data_setvariableto",
@@ -2017,6 +2093,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -2027,7 +2122,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 282
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -2084,6 +2179,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnShards"
@@ -2106,7 +2220,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 285
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -2120,7 +2234,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 65
+                      "VALUE": 64
                     },
                     {
                       "op": "data_setvariableto",
@@ -2163,6 +2277,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnHazards"
@@ -2173,7 +2306,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 282
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -2230,6 +2363,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnShards"
@@ -2252,7 +2404,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 270
+                      "VALUE": 260
                     },
                     {
                       "op": "data_setvariableto",
@@ -2266,7 +2418,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 62
+                      "VALUE": 54
                     },
                     {
                       "op": "data_setvariableto",
@@ -2319,7 +2471,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 270
+                      "VALUE": 262
                     },
                     {
                       "op": "data_setvariableto",
@@ -2333,7 +2485,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 26
+                      "VALUE": 25
                     },
                     {
                       "op": "data_setvariableto",
@@ -2376,6 +2528,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnShards"
@@ -2398,7 +2569,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 270
+                      "VALUE": 260
                     },
                     {
                       "op": "data_setvariableto",
@@ -2412,7 +2583,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 62
+                      "VALUE": 54
                     },
                     {
                       "op": "data_setvariableto",
@@ -2465,7 +2636,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 270
+                      "VALUE": 262
                     },
                     {
                       "op": "data_setvariableto",
@@ -2479,7 +2650,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 26
+                      "VALUE": 25
                     },
                     {
                       "op": "data_setvariableto",
@@ -2522,6 +2693,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnShards"
@@ -2544,7 +2734,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 268
+                      "VALUE": 255
                     },
                     {
                       "op": "data_setvariableto",
@@ -2558,7 +2748,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 112
+                      "VALUE": 96
                     },
                     {
                       "op": "data_setvariableto",
@@ -2611,7 +2801,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 284
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -2625,7 +2815,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 26
+                      "VALUE": 25
                     },
                     {
                       "op": "data_setvariableto",
@@ -2668,6 +2858,25 @@
                       ]
                     },
                     {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
                       "op": "event_broadcastandwait",
                       "BROADCAST_INPUT": {
                         "broadcast": "spawnShards"
@@ -2690,7 +2899,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 268
+                      "VALUE": 255
                     },
                     {
                       "op": "data_setvariableto",
@@ -2704,7 +2913,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 112
+                      "VALUE": 96
                     },
                     {
                       "op": "data_setvariableto",
@@ -2757,7 +2966,7 @@
                       "VARIABLE": {
                         "var": "spawnX"
                       },
-                      "VALUE": 284
+                      "VALUE": 270
                     },
                     {
                       "op": "data_setvariableto",
@@ -2771,7 +2980,7 @@
                       "VARIABLE": {
                         "var": "spawnDx"
                       },
-                      "VALUE": 26
+                      "VALUE": 25
                     },
                     {
                       "op": "data_setvariableto",
@@ -2812,6 +3021,392 @@
                           "VALUE": 1
                         }
                       ]
+                    },
+                    {
+                      "op": "control_if",
+                      "CONDITION": {
+                        "op": "operator_gt",
+                        "OPERAND1": {
+                          "var": "stage"
+                        },
+                        "OPERAND2": 2
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "data_changevariableby",
+                          "VARIABLE": {
+                            "var": "spawnCount"
+                          },
+                          "VALUE": 1
+                        }
+                      ]
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 6
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 260
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 460
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 270
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 92
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 32
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 470
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -92
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 32
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 2
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnShards"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "control_if",
+                  "CONDITION": {
+                    "op": "operator_equals",
+                    "OPERAND1": {
+                      "var": "pattern"
+                    },
+                    "OPERAND2": 7
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnGate"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 340
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": -83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 340
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 83
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 1
+                    },
+                    {
+                      "op": "event_broadcastandwait",
+                      "BROADCAST_INPUT": {
+                        "broadcast": "spawnHazards"
+                      }
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnX"
+                      },
+                      "VALUE": 310
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnY"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDx"
+                      },
+                      "VALUE": 30
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnDy"
+                      },
+                      "VALUE": 0
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCount"
+                      },
+                      "VALUE": 3
+                    },
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "spawnCeil"
+                      },
+                      "VALUE": 0
                     },
                     {
                       "op": "event_broadcastandwait",
@@ -3690,6 +4285,10 @@
           "value": 0
         },
         {
+          "name": "delay",
+          "value": 0
+        },
+        {
           "name": "i",
           "value": 0
         },
@@ -3846,9 +4445,6 @@
                   }
                 },
                 {
-                  "op": "looks_show"
-                },
-                {
                   "op": "motion_pointindirection",
                   "DIRECTION": 0
                 },
@@ -3860,6 +4456,27 @@
                   "op": "looks_seteffectto",
                   "EFFECT": "GHOST",
                   "VALUE": 0
+                },
+                {
+                  "op": "looks_hide"
+                },
+                {
+                  "op": "control_repeat",
+                  "TIMES": {
+                    "var": "delay"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "looks_show"
                 },
                 {
                   "op": "control_forever",
@@ -3891,11 +4508,14 @@
                         {
                           "op": "control_if_else",
                           "CONDITION": {
-                            "op": "operator_lt",
-                            "OPERAND1": {
-                              "op": "motion_xposition"
-                            },
-                            "OPERAND2": -250
+                            "op": "operator_not",
+                            "OPERAND": {
+                              "op": "operator_gt",
+                              "OPERAND1": {
+                                "op": "motion_xposition"
+                              },
+                              "OPERAND2": -236
+                            }
                           },
                           "SUBSTACK": [
                             {
@@ -4083,6 +4703,57 @@
                       }
                     }
                   }
+                },
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_gt",
+                    "OPERAND1": {
+                      "var": "sx"
+                    },
+                    "OPERAND2": 230
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": {
+                        "op": "operator_mathop",
+                        "NUM": {
+                          "op": "operator_divide",
+                          "NUM1": {
+                            "op": "operator_subtract",
+                            "NUM1": {
+                              "var": "sx"
+                            },
+                            "NUM2": 230
+                          },
+                          "NUM2": {
+                            "var": "speed"
+                          }
+                        },
+                        "OPERATOR": "floor"
+                      }
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sx"
+                  },
+                  "VALUE": 230
                 },
                 {
                   "op": "control_create_clone_of",
@@ -4280,6 +4951,14 @@
           "value": 0
         },
         {
+          "name": "delay",
+          "value": 0
+        },
+        {
+          "name": "hitDX",
+          "value": 30
+        },
+        {
           "name": "side",
           "value": -1
         },
@@ -4344,6 +5023,13 @@
                 "var": "role"
               },
               "VALUE": 0
+            },
+            {
+              "op": "data_setvariableto",
+              "VARIABLE": {
+                "var": "hitDX"
+              },
+              "VALUE": 30
             },
             {
               "op": "looks_setsizeto",
@@ -4442,9 +5128,6 @@
                   }
                 },
                 {
-                  "op": "looks_show"
-                },
-                {
                   "op": "looks_setsizeto",
                   "SIZE": 100
                 },
@@ -4452,6 +5135,27 @@
                   "op": "looks_seteffectto",
                   "EFFECT": "GHOST",
                   "VALUE": 0
+                },
+                {
+                  "op": "looks_hide"
+                },
+                {
+                  "op": "control_repeat",
+                  "TIMES": {
+                    "var": "delay"
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_changevariableby",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "looks_show"
                 },
                 {
                   "op": "control_forever",
@@ -4479,11 +5183,14 @@
                         {
                           "op": "control_if_else",
                           "CONDITION": {
-                            "op": "operator_lt",
-                            "OPERAND1": {
-                              "op": "motion_xposition"
-                            },
-                            "OPERAND2": -245
+                            "op": "operator_not",
+                            "OPERAND": {
+                              "op": "operator_gt",
+                              "OPERAND1": {
+                                "op": "motion_xposition"
+                              },
+                              "OPERAND2": -240
+                            }
                           },
                           "SUBSTACK": [
                             {
@@ -4529,7 +5236,9 @@
                                           },
                                           "OPERATOR": "abs"
                                         },
-                                        "OPERAND2": 30
+                                        "OPERAND2": {
+                                          "var": "hitDX"
+                                        }
                                       }
                                     },
                                     "OPERAND2": {
@@ -4537,7 +5246,7 @@
                                       "OPERAND1": {
                                         "var": "py"
                                       },
-                                      "OPERAND2": -44
+                                      "OPERAND2": -54
                                     }
                                   },
                                   "SUBSTACK": [
@@ -4626,7 +5335,9 @@
                                           },
                                           "OPERATOR": "abs"
                                         },
-                                        "OPERAND2": 30
+                                        "OPERAND2": {
+                                          "var": "hitDX"
+                                        }
                                       }
                                     },
                                     "OPERAND2": {
@@ -4634,7 +5345,7 @@
                                       "OPERAND1": {
                                         "var": "py"
                                       },
-                                      "OPERAND2": 44
+                                      "OPERAND2": 54
                                     }
                                   },
                                   "SUBSTACK": [
@@ -4723,6 +5434,34 @@
               "VALUE": 0
             },
             {
+              "op": "control_if_else",
+              "CONDITION": {
+                "op": "operator_equals",
+                "OPERAND1": {
+                  "var": "spawnGate"
+                },
+                "OPERAND2": 1
+              },
+              "SUBSTACK": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "hitDX"
+                  },
+                  "VALUE": 18
+                }
+              ],
+              "SUBSTACK2": [
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "hitDX"
+                  },
+                  "VALUE": 30
+                }
+              ]
+            },
+            {
               "op": "control_repeat",
               "TIMES": {
                 "var": "spawnCount"
@@ -4769,6 +5508,57 @@
                       }
                     }
                   }
+                },
+                {
+                  "op": "control_if_else",
+                  "CONDITION": {
+                    "op": "operator_gt",
+                    "OPERAND1": {
+                      "var": "sx"
+                    },
+                    "OPERAND2": 230
+                  },
+                  "SUBSTACK": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": {
+                        "op": "operator_mathop",
+                        "NUM": {
+                          "op": "operator_divide",
+                          "NUM1": {
+                            "op": "operator_subtract",
+                            "NUM1": {
+                              "var": "sx"
+                            },
+                            "NUM2": 230
+                          },
+                          "NUM2": {
+                            "var": "speed"
+                          }
+                        },
+                        "OPERATOR": "floor"
+                      }
+                    }
+                  ],
+                  "SUBSTACK2": [
+                    {
+                      "op": "data_setvariableto",
+                      "VARIABLE": {
+                        "var": "delay"
+                      },
+                      "VALUE": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "data_setvariableto",
+                  "VARIABLE": {
+                    "var": "sx"
+                  },
+                  "VALUE": 230
                 },
                 {
                   "op": "control_if_else",
@@ -4995,19 +5785,19 @@
         {
           "name": "grid_1",
           "file": "assets/grid_tile.svg",
-          "rotationCenterX": 240,
+          "rotationCenterX": 15,
           "rotationCenterY": 110
         },
         {
           "name": "grid_2",
           "file": "assets/grid_tile_2.svg",
-          "rotationCenterX": 240,
+          "rotationCenterX": 15,
           "rotationCenterY": 110
         },
         {
           "name": "grid_3",
           "file": "assets/grid_tile_3.svg",
-          "rotationCenterX": 240,
+          "rotationCenterX": 15,
           "rotationCenterY": 110
         }
       ],
@@ -5023,7 +5813,7 @@
               "VARIABLE": {
                 "var": "tileOffset"
               },
-              "VALUE": 0
+              "VALUE": -240
             },
             {
               "op": "control_create_clone_of",
@@ -5034,7 +5824,7 @@
               "VARIABLE": {
                 "var": "tileOffset"
               },
-              "VALUE": 480
+              "VALUE": 240
             },
             {
               "op": "control_create_clone_of",
@@ -5098,11 +5888,14 @@
                 {
                   "op": "control_if",
                   "CONDITION": {
-                    "op": "operator_lt",
-                    "OPERAND1": {
-                      "op": "motion_xposition"
-                    },
-                    "OPERAND2": -480
+                    "op": "operator_not",
+                    "OPERAND": {
+                      "op": "operator_gt",
+                      "OPERAND1": {
+                        "op": "motion_xposition"
+                      },
+                      "OPERAND2": -720
+                    }
                   },
                   "SUBSTACK": [
                     {

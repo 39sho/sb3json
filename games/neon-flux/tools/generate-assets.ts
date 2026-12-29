@@ -145,9 +145,12 @@ for (const theme of BACKDROP_THEMES) {
 }
 
 function gridTileSvg(lineColor: string, glowColor: string): string {
-  const lines = [24, 72, 120, 168, 216, 264, 312, 360, 408, 456];
+  // The tile has 15px transparent padding on both sides (510px wide) so that
+  // Scratch's off-stage fence still allows a full 480px pattern period to
+  // travel across the stage without seams (rotationCenterX = 15).
+  const lines = [39, 87, 135, 183, 231, 279, 327, 375, 423, 471];
   return svg(
-    480,
+    510,
     220,
     `
 <g stroke="${lineColor}" stroke-width="2" opacity="0.72">
@@ -410,9 +413,9 @@ interface StageInfo {
 }
 
 const STAGE_INFOS: StageInfo[] = [
-  { n: 1, name: "NEON DISTRICT", accent: "#22e6ff", cardBg: "#07142c", cores: 32, speed: 1 },
-  { n: 2, name: "EMERALD CIRCUIT", accent: "#52ffd0", cardBg: "#061d18", cores: 40, speed: 2 },
-  { n: 3, name: "VOID CORE", accent: "#d7a6ff", cardBg: "#160b2a", cores: 48, speed: 3 },
+  { n: 1, name: "NEON DISTRICT", accent: "#22e6ff", cardBg: "#07142c", cores: 36, speed: 1 },
+  { n: 2, name: "EMERALD CIRCUIT", accent: "#52ffd0", cardBg: "#061d18", cores: 44, speed: 2 },
+  { n: 3, name: "VOID CORE", accent: "#d7a6ff", cardBg: "#160b2a", cores: 52, speed: 3 },
 ];
 
 function selectScreen(selected: number): string {
